@@ -4,6 +4,17 @@ import { Button as VanButton } from 'vant'
 
 <template>
   <div>App <van-button type="primary">按钮</van-button></div>
+  <div class="main">main</div>
+  <div class="footer">footer</div>
 </template>
 
-<style scoped></style>
+<style scoped lang="scss">
+.main {
+  color: var(--cp-primary);
+  background-color: var(footer-color, blue);
+}
+.footer {
+  color: var(--cp-price);
+  background-color: var(--footer-color);
+}
+</style>
