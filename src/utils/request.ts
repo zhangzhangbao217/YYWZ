@@ -1,4 +1,5 @@
-import axios from 'axios'
+import router from '@/router'
+import axios, { AxiosError } from 'axios'
 import { useUserStore } from '@/stores'
 import { showToast } from 'vant'
 
@@ -32,8 +33,15 @@ instance.interceptors.response.use(
     //  4. 摘取核心响应数据
     return res.data
   },
-  (err) => {
+  (err: AxiosError) => {
     //  5. 处理401错误
+    if (err.response?.status === 401) {
+      //清除本地存储信息
+      const store = useUserStore()
+      store.delUser()
+      //跳转到登入页面，携带当前访问页面的地址（包含参数的）
+      router.push({ path: '/login', query: { returnUrl: router.currentRoute.value.fullPath } })
+    }
     return Promise.reject(err)
   },
 )
