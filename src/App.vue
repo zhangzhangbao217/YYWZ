@@ -2,27 +2,32 @@
 import { Button as VanButton } from 'vant'
 // 导入定义好的 useUserStore（路径根据实际情况修改）
 import { useUserStore } from '@/stores'
-import axios from './utils/request'
+import { request } from './utils/request'
 
 const store = useUserStore() // 现在可以正确使用了
 const getUser = () => {
-  axios.request({
-    url: 'patient/myUser',
-    method: 'get',
-  })
+  // axios.request({
+  //   url: 'patient/myUser',
+  //   method: 'get',
+  // })
+  request('patient/myUser', 'GET', { test: 1 })
 }
 
 //测试登入
 const login = () => {
-  axios
-    .request({
-      url: 'login/password',
-      method: 'post',
-      data: {
-        mobile: '13211112222',
-        password: 'abc12345',
-      },
-    })
+  // axios
+  //   .request({
+  //     url: 'login/password',
+  //     method: 'post',
+  //     data: {
+  //       mobile: '13211112222',
+  //       password: 'abc12345',
+  //     },
+  //   })
+  request('login/password', 'POST', {
+    mobile: '13211112222',
+    password: 'abc12345',
+  })
     .then((res) => {
       console.log('成功', res)
     })

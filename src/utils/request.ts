@@ -47,3 +47,13 @@ instance.interceptors.response.use(
 )
 
 export default instance
+
+export const request = (url: string, method: Method = 'GET', subimitData?: object) => {
+  //参数：地址 ，请求方式，提交的数据
+  //返回值：Promise对象
+  return instance.request({
+    url,
+    method,
+    [method.toUpperCase() === 'GET' ? 'params' : 'data']: subimitData,
+  })
+}
