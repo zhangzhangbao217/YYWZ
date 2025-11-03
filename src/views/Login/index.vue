@@ -1,14 +1,26 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { showToast } from 'vant' // 导入 Vant 的 showToast
+import { showToast, showSuccessToast } from 'vant' // 导入 Vant 的 showToast
 import { mobileRules, passwordRules } from '@/utils/rules'
+import { loginByPassword } from '@/services/user'
+import { useUserStore } from '@/stores'
+import { useRouter, useRoute } from 'vue-router'
 
 const mobile = ref('')
 const password = ref('')
 const agree = ref(false)
-const onSubmit = () => {
+
+const store = useUserStore()
+const router = useRouter()
+const route = useRoute()
+const onSubmit = async () => {
   if (!agree.value) return showToast('请勾选协议')
-  console.log('login')
+  //进行登入
+  const res = await loginByPassword(mobile.value, password.value)
+  // store.setUser(res.data)
+  store.setUser(res.data)
+  showSuccessToast('登录成功')
+  router.replace((route.query.returnUrl as string) || '/user')
 }
 </script>
 
