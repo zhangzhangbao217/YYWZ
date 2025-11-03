@@ -16,6 +16,5 @@ const router = createRouter({
     },
   ],
 })
-console.log(import.meta)
 
 export default router
