@@ -2,7 +2,7 @@
 import { ref, onUnmounted } from 'vue'
 import { showToast, showSuccessToast } from 'vant' // 导入 Vant 的 showToast
 import { mobileRules, passwordRules, codeRules } from '@/utils/rules'
-import { loginByPassword, sendMobileCode } from '@/services/user'
+import { loginByPassword, sendMobileCode, loginByMoblie } from '@/services/user'
 import { useUserStore } from '@/stores'
 import { useRouter, useRoute } from 'vue-router'
 
@@ -15,8 +15,10 @@ const router = useRouter()
 const route = useRoute()
 const onSubmit = async () => {
   if (!agree.value) return showToast('请勾选协议')
-  //进行登入
-  const res = await loginByPassword(mobile.value, password.value)
+  //进行登入(合并短信登入)
+  const res = isPass.value
+    ? await loginByPassword(mobile.value, password.value)
+    : await loginByMoblie(mobile.value, code.value)
   // store.setUser(res.data)
   store.setUser(res.data)
   showSuccessToast('登录成功')
