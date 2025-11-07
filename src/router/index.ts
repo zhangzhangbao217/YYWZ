@@ -1,6 +1,13 @@
 import { createRouter, createWebHistory, Router } from 'vue-router'
 import { useUserStore } from '../stores'
 
+import  NProgress from 'nprogress'
+import 'nprogress/nprogress.css'
+
+NProgress.configure({
+  showSpinner: false,
+})
+
 //如何得到路由实列 createRouter（）
 //如何设置路由模式 history
 //history 模式 createWebHistory
@@ -35,6 +42,7 @@ const router: Router = createRouter({
 
 //全局的前置导航
 router.beforeEach((to) => {
+  NProgress.start()
   //获取 token 的
   const store = useUserStore()
   //白名单
@@ -46,6 +54,7 @@ router.beforeEach((to) => {
 })
 //全局的后置导航
 router.afterEach((to)=>{
+  NProgress.done()
   document.title =`${to.meta.title || ''}优医问诊`
 })
 
