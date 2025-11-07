@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref, onUnmounted } from 'vue'
-import { showToast, showSuccessToast } from 'vant' // 导入 Vant 的 showToast
+import { showToast, showSuccessToast, FormInstance } from 'vant' // 导入 Vant 的 showToast
 import { mobileRules, passwordRules, codeRules } from '@/utils/rules'
-import { loginByPassword, sendMobileCode, loginByMoblie } from '@/services/user'
+import { loginByPassword, sendMobileCode, loginByMobile } from '@/services/user'
 import { useUserStore } from '@/stores'
 import { useRouter, useRoute } from 'vue-router'
 
@@ -18,7 +18,7 @@ const onSubmit = async () => {
   //进行登入(合并短信登入)
   const res = isPass.value
     ? await loginByPassword(mobile.value, password.value)
-    : await loginByMoblie(mobile.value, code.value)
+    : await loginByMobile(mobile.value, code.value)
   // store.setUser(res.data)
   store.setUser(res.data)
   showSuccessToast('登录成功')

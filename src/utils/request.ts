@@ -1,5 +1,5 @@
 import router from '@/router'
-import axios, { AxiosError } from 'axios'
+import axios, { AxiosError, Method } from 'axios'
 import { useUserStore } from '@/stores'
 import { showToast } from 'vant'
 

@@ -1,5 +1,7 @@
-import type { User } from '/@types/user/'
+import {CodeType, User, UserInfo } from '@/types/user'
 import { request } from '@/utils/request'
+
+
 
 //密码登入
 export const loginByPassword = (mobile: string, password: string) =>
@@ -10,5 +12,7 @@ export const sendMobileCode = (mobile: string, type: CodeType) =>
   request('code', 'GET', { mobile, type })
 
 //短信登入
-export const loginByMoblie = (mobile: string, code: string) =>
+export const loginByMobile = (mobile: string, code: string) =>
   request<User>('login', 'POST', { mobile, code })
+//获取用户信息
+export const getUserInfo =() =>request<UserInfo>('patient/myUser')

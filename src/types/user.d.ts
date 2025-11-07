@@ -10,11 +10,14 @@ export type User = {
   /** 头像 */
   avatar: string
 }
-
+// User 用户 登录 注册
+// UserInfo 用户信息 数据 内容 点赞 订单
+// User = UserInfo UserIfno 登录 和 注册 但是 你的 User 用户信息 数据 内容 点赞
 // ogin登录register注册changeMobile更换手机号forgetPassword找回密码,bindMobile绑定三方登录
+// src/types/user.d.ts
 export type CodeType = 'login' | 'register' | 'changeMobile' | 'forgetPassword' | 'bindMobile'
 
-type OmitUser =Omit<User, 'token'>
+type OmitUser = Omit<User, 'token'>
 export type UserInfo = OmitUser & {
   /** 关注 */
   likeNumber: number
@@ -35,6 +38,7 @@ export type UserInfo = OmitUser & {
     finishedNumber: number
   }
 }
+
 // //Omit Pick Ts 的内置类型
 // type  Person ={
 //   name: string
