@@ -1,11 +1,14 @@
 {
-  "files": [],
-  "references": [
-    {
-      "path": "./tsconfig.node.json"
-    },
-    {
-      "path": "./tsconfig.app.json"
+  "compilerOptions": {
+    // 其他配置...
+    "allowSyntheticDefaultImports": true,
+    "module": "ESNext",        // 支持import.meta语法
+    "moduleResolution": "Node", // 确保模块解析方式为Node
+    "target": "ES2020",         // 可根据项目需求调整
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"]
     }
-  ]
+  },
+  "include": ["src/**/*", "types/**/*.d.ts"]
 }

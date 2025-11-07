@@ -1,5 +1,5 @@
 import { createRouter, createWebHistory, Router } from 'vue-router'
-import { useUserStore } from '../stores'
+import { useUserStore } from '@/stores'
 
 import  NProgress from 'nprogress'
 import 'nprogress/nprogress.css'
@@ -19,7 +19,7 @@ const router: Router = createRouter({
   routes: [
     {
       path: '/login',
-      component: () => import('@/views/login/index.vue'),
+      component: () => import('@/views/Login/index.vue'),
       meta:{title:'登入-'}
     },
     {
