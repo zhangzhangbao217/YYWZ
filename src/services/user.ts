@@ -1,4 +1,4 @@
-import {CodeType, User, UserInfo } from '@/types/user'
+import { CodeType, PatientList, User, UserInfo } from '@/types/user'
 import { request } from '@/utils/request'
 
 
@@ -16,3 +16,6 @@ export const loginByMobile = (mobile: string, code: string) =>
   request<User>('login', 'POST', { mobile, code })
 //获取用户信息
 export const getUserInfo =() =>request<UserInfo>('patient/myUser')
+
+//获取患者信息列表
+export  const getPatientList =()=>request<PatientList>('patient/mylist')
