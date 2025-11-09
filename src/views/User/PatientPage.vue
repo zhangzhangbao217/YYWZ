@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { Patient, PatientList } from '@/types/user'
-import { addPatient, editPatient, getPatientList } from '@/services/user'
+import { addPatient, delPatient, editPatient, getPatientList } from '@/services/user'
 import { idCardRules, nameRules } from '@/utils/rules'
 import { FormInstance, showConfirmDialog, showSuccessToast } from 'vant'
 
@@ -77,6 +77,21 @@ const onSubmit = async () => {
   await loadList()
   showSuccessToast(Patient.value.id ?'编辑成功':'添加成功')
 }
+//删除患者
+const  remove= async () =>{
+  if(Patient.value.id){
+    //确认框 ，删除请求，关闭，加载，提示
+    await showConfirmDialog({
+      title:'温馨提示',
+      message:`您确认删除${Patient.value.name}患者信息？`
+    })
+    await delPatient(Patient.value.id)
+    show.value = false
+    loadList()
+    showSuccessToast('删除成功')
+  }
+
+}
 </script>
 
 <template>
@@ -131,6 +146,10 @@ const onSubmit = async () => {
             </template>
           </van-field>
         </van-form>
+        <!-- 删除按钮-->
+        <van-action-bar v-if="Patient.id">
+          <van-action-bar-button text="删除" @click="remove" />
+        </van-action-bar>
       </van-popup>
     </div>
   </div>
@@ -148,6 +167,16 @@ const onSubmit = async () => {
     }
   }
 }
+// 底部操作栏
+.van-action-bar {
+  padding: 0 10px;
+  margin-bottom: 10px;
+  .van-button {
+    color: var(--cp-price);
+    background-color: var(--cp-bg);
+  }
+}
+
 
 .patient-list {
   padding: 15px;
