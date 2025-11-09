@@ -1,4 +1,4 @@
-import { CodeType, PatientList, User, UserInfo } from '@/types/user'
+import { CodeType, Patient, PatientList, User, UserInfo, } from '@/types/user'
 import { request } from '@/utils/request'
 
 
@@ -19,3 +19,6 @@ export const getUserInfo =() =>request<UserInfo>('patient/myUser')
 
 //获取患者信息列表
 export  const getPatientList =()=>request<PatientList>('patient/mylist')
+
+//添加患者的API
+export  const   addPatient =(Patient:Patient)=>request('/patient/add','POST',Patient)

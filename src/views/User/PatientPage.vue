@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { Patient, PatientList } from '@/types/user'
-import { getPatientList } from '@/services/user'
+import { addPatient, getPatientList } from '@/services/user'
 import { idCardRules, nameRules } from '@/utils/rules'
-import { FormInstance, showConfirmDialog } from 'vant'
+import { FormInstance, showConfirmDialog, showSuccessToast } from 'vant'
 
 //组件挂载完毕
 const list = ref<PatientList>([])
@@ -50,13 +50,17 @@ const onSubmit = async () => {
   //取出身份证倒数第二位。%2之后 1男 0女
   const gender = +Patient.value.idCard.slice(-2, -1) % 2
   if (gender! == Patient.value.gender) {
-   await showConfirmDialog({
-
-      title:'温馨提示',
-      message:'填写的性别和身份证上的不一致\n您确认提交吗'
+    await showConfirmDialog({
+      title: '温馨提示',
+      message: '填写的性别和身份证上的不一致\n您确认提交吗',
     })
   }
   //提交即可
+  await addPatient(Patient.value)
+  //成功：关闭添加患者界面，加载患者列表，成功提示
+  show.value = false
+  await loadList()
+  showSuccessToast('添加成功')
 }
 </script>
 
