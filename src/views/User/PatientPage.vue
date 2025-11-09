@@ -1,93 +1,100 @@
 <script setup lang="ts">
-
-import  {ref ,onMounted} from 'vue'
-import { PatientList } from '@/types/user'
+import { ref, onMounted, computed } from 'vue'
+import { Patient, PatientList } from '@/types/user'
 import { getPatientList } from '@/services/user'
 //组件挂载完毕
-const  list = ref<PatientList>([])
-const loadList =async ()=>{
+const list = ref<PatientList>([])
+const loadList = async () => {
   const res = await getPatientList()
-  list.value=res.data
-
+  list.value = res.data
 }
-onMounted(()=>{
+onMounted(() => {
   loadList()
 })
 
-const options=[
-  {label:'男',value:1},
-  {label:'女',value:0}
+const options = [
+  { label: '男', value: 1 },
+  { label: '女', value: 0 },
 ]
 //控制popup
 const show = ref(false)
 // 控制弹窗显示的方法
 const showPopup = () => {
+  Patient.value ={...initPatient}
   show.value = true
 }
+
+const initPatient: Patient ={
+  name: '',
+  idCard: '',
+  gender: 1,
+  defaultFlag: 0,
+}
+const Patient = ref<Patient>({...initPatient})
+
+//支持复选框
+const defaultFlag = computed({
+  get :()=>(Patient.value.defaultFlag === 1 ? true : false),
+  set :(value) =>(Patient.value.defaultFlag = value ? 1 :0)
+})
 </script>
 
 <template>
   <div class="patient-page">
     <cp-nav-bar title="家庭档案"></cp-nav-bar>
     <div class="patient-list">
-      <div class="patient-item" v-for ="item in list" :key="item.id">
+      <div class="patient-item" v-for="item in list" :key="item.id">
         <div class="info">
-          <span class="name">{{item.name}}</span>
-          <span class="id">{{item.idCard.replace(/^(.{6}).+(.{4})$/, '$1********$2')}}</span>
-          <span>{{item.genderValue}}</span>
-          <span>{{item.age}}岁</span>
+          <span class="name">{{ item.name }}</span>
+          <span class="id">{{ item.idCard.replace(/^(.{6}).+(.{4})$/, '$1********$2') }}</span>
+          <span>{{ item.genderValue }}</span>
+          <span>{{ item.age }}岁</span>
         </div>
         <div class="icon"><cp-icon name="user-edit" /></div>
         <div class="tag" v-if="item.defaultFlag === 1">默认</div>
       </div>
-      <div class="patient-add" v-if="list.length<6" @click="showPopup">
+      <div class="patient-add" v-if="list.length < 6" @click="showPopup">
         <cp-icon name="user-add" />
         <p>添加患者</p>
       </div>
       <div class="patient-tip">最多可添加 6 人</div>
-<!--使用popup组件 -->
+      <!--使用popup组件 -->
       <van-popup position="right" v-model:show="show">
-      <cp-nav-bar title="添加患者" right-text="保存" :back="()=>(show=false)"></cp-nav-bar>
+        <cp-nav-bar title="添加患者" right-text="保存" :back="() => (show = false)"></cp-nav-bar>
         <van-form autocomplete="off" ref="form">
-          <van-field label="真实姓名" placeholder="请输入真实姓名" />
-          <van-field label="身份证号" placeholder="请输入身份证号" />
+          <van-field v-model="Patient.name" label="真实姓名" placeholder="请输入真实姓名" />
+          <van-field v-model="Patient.idCard" label="身份证号" placeholder="请输入身份证号" />
           <van-field label="性别" class="pb4">
             <!-- 单选按钮组件 -->
             <template #input>
-              <cp-radio-btn :options="options"></cp-radio-btn>
+              <cp-radio-btn v-model="Patient.gender" :options="options"></cp-radio-btn>
             </template>
           </van-field>
           <van-field label="默认就诊人">
             <template #input>
-              <van-checkbox :icon-size="18" round />
+              <van-checkbox v-model="defaultFlag" :icon-size="18" round />
             </template>
           </van-field>
         </van-form>
-
       </van-popup>
-
-
-  </div>
+    </div>
   </div>
 </template>
 
 <style lang="scss" scoped>
-
-
-  .patient-page {
-    padding: 46px 0 80px;
-    :deep() {
-      .van-popup {
-        width: 100%;
-        height: 100%;
-        padding-top: 46px;
-        box-sizing: border-box;
-      }
+.patient-page {
+  padding: 46px 0 80px;
+  :deep() {
+    .van-popup {
+      width: 100%;
+      height: 100%;
+      padding-top: 46px;
+      box-sizing: border-box;
     }
   }
+}
 
-
-  .patient-list {
+.patient-list {
   padding: 15px;
 }
 .patient-item {
