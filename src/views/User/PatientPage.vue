@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
 import { Patient, PatientList } from '@/types/user'
-import { addPatient, getPatientList } from '@/services/user'
+import { addPatient, editPatient, getPatientList } from '@/services/user'
 import { idCardRules, nameRules } from '@/utils/rules'
 import { FormInstance, showConfirmDialog, showSuccessToast } from 'vant'
 
@@ -22,8 +22,16 @@ const options = [
 //控制popup
 const show = ref(false)
 // 控制弹窗显示的方法
-const showPopup = () => {
-  Patient.value = { ...initPatient }
+const showPopup = (item?: Patient) => {
+  if(item){
+    const {id,name,idCard,gender,defaultFlag}=item
+    Patient.value={id,name,idCard,gender,defaultFlag}
+  }else {
+    form.value?.resetValidation()
+    Patient.value = { ...initPatient }
+  }
+
+
   show.value = true
 }
 
@@ -54,13 +62,20 @@ const onSubmit = async () => {
       title: '温馨提示',
       message: '填写的性别和身份证上的不一致\n您确认提交吗',
     })
+
   }
-  //提交即可
-  await addPatient(Patient.value)
+  if (Patient.value.id) {
+    await editPatient(Patient.value)
+  } else {
+    await addPatient(Patient.value)
+  }
+
+
+
   //成功：关闭添加患者界面，加载患者列表，成功提示
   show.value = false
   await loadList()
-  showSuccessToast('添加成功')
+  showSuccessToast(Patient.value.id ?'编辑成功':'添加成功')
 }
 </script>
 
@@ -75,10 +90,10 @@ const onSubmit = async () => {
           <span>{{ item.genderValue }}</span>
           <span>{{ item.age }}岁</span>
         </div>
-        <div class="icon"><cp-icon name="user-edit" /></div>
+        <div class="icon"><cp-icon @click="showPopup(item)" name="user-edit" /></div>
         <div class="tag" v-if="item.defaultFlag === 1">默认</div>
       </div>
-      <div class="patient-add" v-if="list.length < 6" @click="showPopup">
+      <div class="patient-add" v-if="list.length < 6" @click="showPopup()">
         <cp-icon name="user-add" />
         <p>添加患者</p>
       </div>
@@ -86,7 +101,7 @@ const onSubmit = async () => {
       <!--使用popup组件 -->
       <van-popup position="right" v-model:show="show">
         <cp-nav-bar
-          title="添加患者"
+          :title="Patient.id ? '编辑患者': '添加患者'"
           right-text="保存"
           :back="() => (show = false)"
           @click-right="onSubmit"

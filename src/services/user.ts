@@ -22,3 +22,8 @@ export  const getPatientList =()=>request<PatientList>('patient/mylist')
 
 //添加患者的API
 export  const   addPatient =(Patient:Patient)=>request('/patient/add','POST',Patient)
+
+
+//编辑患者
+
+export  const  editPatient =(Patient:Patient) =>request('/patient/update','PUT',Patient)
