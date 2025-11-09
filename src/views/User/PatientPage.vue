@@ -2,6 +2,9 @@
 import { ref, onMounted, computed } from 'vue'
 import { Patient, PatientList } from '@/types/user'
 import { getPatientList } from '@/services/user'
+import { idCardRules, nameRules } from '@/utils/rules'
+import { FormInstance, showConfirmDialog } from 'vant'
+
 //组件挂载完毕
 const list = ref<PatientList>([])
 const loadList = async () => {
@@ -20,23 +23,41 @@ const options = [
 const show = ref(false)
 // 控制弹窗显示的方法
 const showPopup = () => {
-  Patient.value ={...initPatient}
+  Patient.value = { ...initPatient }
   show.value = true
 }
 
-const initPatient: Patient ={
+const initPatient: Patient = {
   name: '',
   idCard: '',
   gender: 1,
   defaultFlag: 0,
 }
-const Patient = ref<Patient>({...initPatient})
+const Patient = ref<Patient>({ ...initPatient })
 
 //支持复选框
 const defaultFlag = computed({
-  get :()=>(Patient.value.defaultFlag === 1 ? true : false),
-  set :(value) =>(Patient.value.defaultFlag = value ? 1 :0)
+  get: () => (Patient.value.defaultFlag === 1 ? true : false),
+  set: (value) => (Patient.value.defaultFlag = value ? 1 : 0),
 })
+
+//进行提交
+const form = ref<FormInstance>()
+const onSubmit = async () => {
+  //表单整体校验 validate进行校验
+  await form.value?.validate()
+  //性别校验
+  //取出身份证倒数第二位。%2之后 1男 0女
+  const gender = +Patient.value.idCard.slice(-2, -1) % 2
+  if (gender! == Patient.value.gender) {
+   await showConfirmDialog({
+
+      title:'温馨提示',
+      message:'填写的性别和身份证上的不一致\n您确认提交吗'
+    })
+  }
+  //提交即可
+}
 </script>
 
 <template>
@@ -60,10 +81,25 @@ const defaultFlag = computed({
       <div class="patient-tip">最多可添加 6 人</div>
       <!--使用popup组件 -->
       <van-popup position="right" v-model:show="show">
-        <cp-nav-bar title="添加患者" right-text="保存" :back="() => (show = false)"></cp-nav-bar>
+        <cp-nav-bar
+          title="添加患者"
+          right-text="保存"
+          :back="() => (show = false)"
+          @click-right="onSubmit"
+        ></cp-nav-bar>
         <van-form autocomplete="off" ref="form">
-          <van-field v-model="Patient.name" label="真实姓名" placeholder="请输入真实姓名" />
-          <van-field v-model="Patient.idCard" label="身份证号" placeholder="请输入身份证号" />
+          <van-field
+            v-model="Patient.name"
+            label="真实姓名"
+            placeholder="请输入真实姓名"
+            :rules="nameRules"
+          />
+          <van-field
+            v-model="Patient.idCard"
+            label="身份证号"
+            placeholder="请输入身份证号"
+            :rules="idCardRules"
+          />
           <van-field label="性别" class="pb4">
             <!-- 单选按钮组件 -->
             <template #input>
