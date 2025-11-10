@@ -1,7 +1,8 @@
 import  {request} from "@/utils/request"
-import { KnowledgePage, KnowledgeParams } from '@/types/consult'
+import { DoctorPage, KnowledgePage, KnowledgeParams, PageParams } from '@/types/consult'
 import { UnwrapRef } from 'vue'
 
 export  const getKnowledgePag = (params: UnwrapRef<KnowledgeParams>) =>
   request<KnowledgePage>('/patient/home/knowledge', 'GET', params)
 
+export const  getDoctorPage =(params :PageParams) =>request<DoctorPage>('/home/page/doc','GET',params)

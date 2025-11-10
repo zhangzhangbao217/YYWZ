@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import DoctorCard from '@/views/Home/components/DoctorCard.vue'
 import {useWindowSize} from '@vueuse/core'
-
+import {ref ,onMounted} from 'vue'
+import { DoctorList } from '@/types/consult'
+import { getDoctorPage } from '@/services/consult'
 const  {width} =useWindowSize()
 
 //组件初始化获取设备宽度，页面尺寸发生改变获取设备的宽度
@@ -15,6 +17,13 @@ const  {width} =useWindowSize()
 // onUnmounted(()=>{
 //   window.removeEventListener('resize',setWidth)
 // })
+
+const list =ref<DoctorList>()
+const  loadData = async () =>{
+  const  res= await getDoctorPage({current:1,pageSize:5})
+  list.value =res.data.rows
+}
+onMounted(()=>loadData())
 </script>
 
 <template>
@@ -26,8 +35,8 @@ const  {width} =useWindowSize()
     <div class="body">
       <!-- swipe 组件 -->
       <van-swipe :width="(150/375)*width" :showIndicators="false" :loop="false">
-        <van-swipe-item v-for="i in 5" :key="i" >
-          <doctor-card></doctor-card>
+        <van-swipe-item v-for="item in list" :key="item.id" >
+          <doctor-card :item="item"></doctor-card>
         </van-swipe-item>
       </van-swipe>
 
