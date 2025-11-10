@@ -1,9 +1,28 @@
 <script lang="ts" setup>
 import { Doctor } from '@/types/consult'
+import  {ref} from 'vue'
+import { followOrUnfollow } from '@/services/consult'
 
 defineProps<{
   item: Doctor
 }>()
+
+//关注逻辑
+const loading =ref(false)
+const follow = async (item: Doctor) => {
+  loading.value = true
+
+  try {
+    await  followOrUnfollow(item.id)
+    item.likeFlag =item.likeFlag ===1 ? 0 :1
+  }finally {
+    loading.value = false
+  }
+}
+
+
+
+
 </script>
 <template>
   <div class="doctor-card">
@@ -11,7 +30,7 @@ defineProps<{
     <p class="name">{{ item.name }}</p>
     <p class="van-ellipsis">{{ item.hospitalName }} {{ item.depName }}</p>
     <p>{{item.positionalTitles}}</p>
-    <van-button round size="small" type="primary">{{item.likeFlag ===1 ? '已关注': '未关注'}}</van-button>
+    <van-button round size="small" type="primary" @click="follow(item)" :loading="loading">{{item.likeFlag ===1 ? '已关注': '未关注'}}</van-button>
   </div>
 </template>
 <style scoped lang="scss">
@@ -20,7 +39,7 @@ defineProps<{
   height: 190px;
   background: #fff;
   border-radius: 20px;
-  box-shadow: 0px 0px 11px 0px rgba(229, 229, 229, 0.2);
+  box-shadow: 0 0 11px 0 rgba(229, 229, 229, 0.2);
   text-align: center;
   padding: 15px;
   margin-left: 15px;

@@ -93,5 +93,8 @@ export type DoctorPage = {
   rows: DoctorList
 }
 
+//关注的目标类型：topic百科话题,knowledge百科文章,doc医生,disease疾病
+export type FollowType = 'topic' | 'knowledge' | 'doc' | 'disease'
+
 
 
