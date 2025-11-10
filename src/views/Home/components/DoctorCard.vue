@@ -1,24 +1,13 @@
 <script lang="ts" setup>
 import { Doctor } from '@/types/consult'
-import  {ref} from 'vue'
-import { followOrUnfollow } from '@/services/consult'
+import { useFollow } from '@/composables'
 
 defineProps<{
   item: Doctor
 }>()
 
 //关注逻辑
-const loading =ref(false)
-const follow = async (item: Doctor) => {
-  loading.value = true
-
-  try {
-    await  followOrUnfollow(item.id)
-    item.likeFlag =item.likeFlag ===1 ? 0 :1
-  }finally {
-    loading.value = false
-  }
-}
+const { loading, follow } = useFollow();
 
 
 
