@@ -11,3 +11,4 @@ export default pinia
 // import { useUserStore } from './module/user'
 // export { useUserStore }
 export * from './module/user'
+export * from './module/consult'

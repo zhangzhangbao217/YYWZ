@@ -1,9 +1,12 @@
 <script setup lang="ts">
-import  {ref} from 'vue'
+import { ref } from 'vue'
 import KnowledgeList from '@/views/Home/components/KnowledgeList.vue'
 import FollowDoctor from '@/views/Home/components/FollowDoctor.vue'
+import { useConsultStore } from '@/stores'
+import { ConsultType } from '@/enums'
 
-const  active =ref(1)
+const active = ref(1)
+const store = useConsultStore()
 </script>
 
 <template>
@@ -12,9 +15,7 @@ const  active =ref(1)
     <div class="home-header">
       <div class="con">
         <h1>优医</h1>
-        <div class="search">
-          <cp-icon name="home-search" /> 搜一搜：疾病/症状/医生/健康知识
-        </div>
+        <div class="search"><cp-icon name="home-search" /> 搜一搜：疾病/症状/医生/健康知识</div>
       </div>
     </div>
     <!-- 导航 -->
@@ -28,7 +29,7 @@ const  active =ref(1)
           </router-link>
         </van-col>
         <van-col span="8">
-          <router-link to="/consult/fast" class="nav">
+          <router-link to="/consult/fast" class="nav" @click="store.setType(ConsultType.Fast)">
             <cp-icon name="home-graphic"></cp-icon>
             <p class="title">极速问诊</p>
             <p class="desc">20s医生极速回复</p>
@@ -80,21 +81,20 @@ const  active =ref(1)
         </van-swipe-item>
       </van-swipe>
     </div>
-<!--TAB-->
+    <!--TAB-->
     <van-tabs shrink sticky v-model:active="active">
-      <van-tab title="关注" >
+      <van-tab title="关注">
         <follow-doctor></follow-doctor>
-        <knowledge-list type="like"/>
+        <knowledge-list type="like" />
       </van-tab>
-      <van-tab title="推荐" >
-        <knowledge-list type="recommend"/>
+      <van-tab title="推荐">
+        <knowledge-list type="recommend" />
       </van-tab>
-      <van-tab title="减脂" >
-        <knowledge-list type="fatReduction"/>
+      <van-tab title="减脂">
+        <knowledge-list type="fatReduction" />
       </van-tab>
-      <van-tab title="饮食" >
-        <knowledge-list type="food"/>
-
+      <van-tab title="饮食">
+        <knowledge-list type="food" />
       </van-tab>
     </van-tabs>
   </div>
