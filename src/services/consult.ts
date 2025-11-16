@@ -1,5 +1,12 @@
 import  {request} from "@/utils/request"
-import { DoctorPage, FollowType, KnowledgePage, KnowledgeParams, PageParams } from '@/types/consult'
+import {
+  DoctorPage,
+  FollowType,
+  KnowledgePage,
+  KnowledgeParams,
+  PageParams,
+  TopDep,
+} from '@/types/consult'
 import { UnwrapRef } from 'vue'
 
 export  const getKnowledgePag = (params: UnwrapRef<KnowledgeParams>) =>
@@ -10,3 +17,5 @@ export const  getDoctorPage =(params :PageParams) =>
 
 export  const followOrUnfollow =(id:string,type: FollowType = 'doc')=>
   request('/like','POST',{id,type})
+
+export  const getAllDep =()=> request<TopDep>('/dep/all')

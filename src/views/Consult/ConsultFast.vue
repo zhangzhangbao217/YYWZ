@@ -12,7 +12,7 @@ const store= useConsultStore()
       <p class="text"><span>20s</span> 快速匹配专业医生</p>
     </div>
     <div class="fast-type">
-      <router-link to="/consult/dep" class="item" @click="store.setIllnesType(1)">
+      <router-link to="/consult/dep" class="item" @click="store.setIllnessType(1)">
         <cp-icon class="pic" name="consult-doctor"></cp-icon>
         <div class="info">
           <p>三甲图文问诊</p>
@@ -20,7 +20,7 @@ const store= useConsultStore()
         </div>
         <van-icon name="arrow"></van-icon>
       </router-link>
-      <router-link to="/consult/dep" class="item"  @click="store.setIllnesType(0)">
+      <router-link to="/consult/dep" class="item"  @click="store.setIllnessType(0)">
         <cp-icon class="pic" name="consult-message"></cp-icon>
         <div class="info">
           <p>普通图文问诊</p>
