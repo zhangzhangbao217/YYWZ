@@ -1,51 +1,64 @@
 <script setup lang="ts">
 import { IllnessTime } from '@/enums'
-import  {ref} from 'vue'
+import { ref } from 'vue'
 import { ConsultIllness } from '@/types/consult'
+import { uploadImage } from '@/services/consult'
+import { UploaderAfterRead, UploaderFileListItem } from 'vant'
 
-const timeOptions =[
-  {label: '一周内',value:IllnessTime.Week},
-  {label: '一月内',value:IllnessTime.Month},
-  {label: '半年内',value:IllnessTime.HalfYear},
-  {label: '半年以上内',value:IllnessTime.More}
+const timeOptions = [
+  { label: '一周内', value: IllnessTime.Week },
+  { label: '一月内', value: IllnessTime.Month },
+  { label: '半年内', value: IllnessTime.HalfYear },
+  { label: '半年以上内', value: IllnessTime.More },
 ]
-const  flagOptions =[
-  {label: '就诊过',value:1},
-  {label: '没就诊过',value:0},
+const flagOptions = [
+  { label: '就诊过', value: 1 },
+  { label: '没就诊过', value: 0 },
 ]
 //病情描述
-const form =ref<ConsultIllness>({
-  illnessDesc:'',
-  illnessTime:undefined,
-  consultFlag:undefined,
-  pictures:[]
+const form = ref<ConsultIllness>({
+  illnessDesc: '',
+  illnessTime: undefined,
+  consultFlag: undefined,
+  pictures: [],
 })
 //上传图片
-const fileList =ref([])
-const onAfterRead =()=>{
-  console.log('选择图片，上传图片')
+const fileList = ref([])
+//图片上传
+const onAfterRead: UploaderAfterRead = (item) => {
+  if (Array.isArray(item)) return
+  if (!item.file) return
+
+  item.status = 'uploading'
+  item.message = '上传中...'
+  uploadImage(item.file)
+    .then((res) => {
+      item.status = 'done'
+      item.message = undefined
+      item.url = res.data.url
+      //同步数据
+      form.value.pictures?.push(res.data)
+    })
+    .catch(() => {
+      item.status = 'failed'
+      item.message = '上传失败'
+    })
 }
-const onDeleImg =()=>{
-  console.log('删除图片')
+const onDeleImg = (item: UploaderFileListItem) => {
+  form.value.pictures = form.value.pictures?.filter((pic) => pic.url! == item.url)
 }
 </script>
-
-
 
 <template>
   <div class="consult-illness-page">
     <cp-nav-bar title="图文问诊" />
     <!-- 医生提示 -->
     <div class="illness-tip van-hairline--bottom">
-      <img class="img" src="@/assets/avatar-doctor.svg"  alt=""/>
+      <img class="img" src="@/assets/avatar-doctor.svg" alt="" />
       <div class="info">
         <p class="tit">在线医生</p>
-        <p class="tip">
-          请描述你的疾病或症状、是否用药、就诊经历，需要我听过什么样的帮助
-        </p>
-        <p class="safe">
-          <cp-icon name="consult-safe" /><span>内容仅医生可见</span>
-        </p>
+        <p class="tip">请描述你的疾病或症状、是否用药、就诊经历，需要我听过什么样的帮助</p>
+        <p class="safe"><cp-icon name="consult-safe" /><span>内容仅医生可见</span></p>
       </div>
     </div>
     <!-- 收集信息 -->
@@ -64,20 +77,19 @@ const onDeleImg =()=>{
         <p>此次病情是否去医院就诊过？</p>
         <cp-radio-btn :options="flagOptions" v-model="form.consultFlag"></cp-radio-btn>
       </div>
-<!--      上传组件-->
+      <!--      上传组件-->
       <div class="illness-img">
         <van-uploader
           upload-icon="photo-o"
           upload-text="上传图片"
           :max-count="9"
-          :max-size="5*1021*1024"
+          :max-size="5 * 1021 * 1024"
           v-model="fileList"
           :after-read="onAfterRead"
           @delete="onDeleImg"
         ></van-uploader>
-        <p class="tip" v-if="!fileList.length" >上传内容仅医生可见,最多9张图,最大5MB</p>
+        <p class="tip" v-if="!fileList.length">上传内容仅医生可见,最多9张图,最大5MB</p>
       </div>
-
     </div>
   </div>
 </template>
@@ -95,7 +107,7 @@ const onDeleImg =()=>{
     font-size: 12px;
     color: var(--cp-tip);
   }
-  ::v-deep() {
+  ::v-deep(0) {
     .van-uploader {
       &__preview {
         &-delete {
@@ -176,4 +188,3 @@ const onDeleImg =()=>{
   }
 }
 </style>
-
