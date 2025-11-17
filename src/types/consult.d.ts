@@ -145,3 +145,5 @@ type SubDep={
 type  TopDep = SubDep &{
   child: SubDep[]
 }
+//病情描述
+type ConsultIllness =Pick<PartialConsult,'illnessDesc'| 'illnessTime'|'consultFlag'|'pictures'>
