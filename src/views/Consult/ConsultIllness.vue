@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { IllnessTime } from '@/enums'
-import { computed, ref } from 'vue'
-import { ConsultIllness } from '@/types/consult'
+import { computed, ref, onMounted } from 'vue'
+import { ConsultIllness, } from '@/types/consult'
 import { uploadImage } from '@/services/consult'
-import { showToast, UploaderAfterRead, UploaderFileListItem } from 'vant'
+import { showConfirmDialog, showToast, UploaderAfterRead, UploaderFileListItem } from 'vant'
 import { useConsultStore } from '@/stores'
 import { useRouter } from 'vue-router'
 
@@ -49,23 +49,41 @@ const onAfterRead: UploaderAfterRead = (item) => {
 const onDeleImg = (item: UploaderFileListItem) => {
   form.value.pictures = form.value.pictures?.filter((pic) => pic.url! == item.url)
 }
-const disabled =computed(()=>
-  !form.value.illnessDesc || form.value.illnessTime === undefined ||form.value.consultFlag === undefined)
+const disabled = computed(
+  () =>
+    !form.value.illnessDesc ||
+    form.value.illnessTime === undefined ||
+    form.value.consultFlag === undefined,
+)
 
-const store =useConsultStore()
+const store = useConsultStore()
 const router = useRouter()
 
-const next =()=>{
-  if(!form.value.illnessDesc) return showToast('请输人病情描述')
-  if(form.value.illnessTime ===undefined) return showToast('请选择症状的持续时间')
-  if(form.value.consultFlag ===undefined) return showToast('请选择是否就诊过')
+const next = () => {
+  if (!form.value.illnessDesc) return showToast('请输人病情描述')
+  if (form.value.illnessTime === undefined) return showToast('请选择症状的持续时间')
+  if (form.value.consultFlag === undefined) return showToast('请选择是否就诊过')
   //存储病情信息
   store.setIllness(form.value)
   //跳转档案管理 加一个 isChange 代表选择患者
   router.push('/user/patient?isChange=1')
 }
 
-
+//数据回显
+onMounted(() => {
+  if (store.consult.illnessDesc) {
+    showConfirmDialog({
+      title: '温馨提示',
+      message: '是否恢复之前填写的病情信息？',
+      closeOnPopstate: false,
+    }).then(() => {
+      //回显数据
+      const { illnessDesc, illnessTime, consultFlag, pictures } = store.consult
+      form.value = { illnessDesc, illnessTime, consultFlag, pictures }
+      fileList.value = pictures || []
+    })
+  }
+})
 </script>
 
 <template>
@@ -109,8 +127,8 @@ const next =()=>{
         ></van-uploader>
         <p class="tip" v-if="!fileList.length">上传内容仅医生可见,最多9张图,最大5MB</p>
       </div>
-    <!--下一步-->
-      <van-button @click="next" :class="{disabled}" type="primary" block round>下一步</van-button>
+      <!--下一步-->
+      <van-button @click="next" :class="{ disabled }" type="primary" block round>下一步</van-button>
     </div>
   </div>
 </template>
@@ -128,7 +146,6 @@ const next =()=>{
       border: #fafafa;
     }
   }
-
 }
 .illness-img {
   padding-top: 16px;
