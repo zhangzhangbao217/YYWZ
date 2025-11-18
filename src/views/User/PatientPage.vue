@@ -3,13 +3,22 @@ import { ref, onMounted, computed } from 'vue'
 import { Patient, PatientList } from '@/types/user'
 import { addPatient, delPatient, editPatient, getPatientList } from '@/services/user'
 import { idCardRules, nameRules } from '@/utils/rules'
-import { FormInstance, showConfirmDialog, showSuccessToast } from 'vant'
+import { FormInstance, showConfirmDialog, showSuccessToast, showToast } from 'vant'
+import { useRoute } from 'vue-router'
+import { useConsultStore } from '@/stores'
+import router from '@/router'
 
 //组件挂载完毕
 const list = ref<PatientList>([])
 const loadList = async () => {
   const res = await getPatientList()
   list.value = res.data
+  //默认选中患者
+  if(isChange.value && list.value.length) {
+    const defPatient =list.value.find((item)=>item.defaultFlag===1)
+    if(defPatient) patientId.value =defPatient.id
+    else patientId.value =list.value[0].id
+  }
 }
 onMounted(() => {
   loadList()
@@ -92,20 +101,43 @@ const  remove= async () =>{
   }
 
 }
+//是不是选择患者
+const route =useRoute()
+const isChange =computed(()=>route.query.isChange ==='1')
+//选择效果
+const patientId =ref<string>()
+const selectedPatient =(item:Patient)=>{
+  if(isChange.value){
+    patientId.value = item.id
+  }
+}
+//下一步
+const store =useConsultStore()
+const next =()=>{
+  if(!patientId.value)return showToast('请选择患者')
+  store.setPatient(patientId.value)
+  router.push('/consult/pay')
+}
 </script>
 
 <template>
   <div class="patient-page">
-    <cp-nav-bar title="家庭档案"></cp-nav-bar>
+    <cp-nav-bar :title="isChange? '选择患者': '家庭档案'"></cp-nav-bar>
+    <!-- 头部提示 -->
+    <div class="patient-change" v-if="isChange">
+      <h3>请选择患者信息</h3>
+      <p>以便医生给出更准确的治疗，信息仅医生可见</p>
+    </div>
     <div class="patient-list">
-      <div class="patient-item" v-for="item in list" :key="item.id">
+      <div class="patient-item" v-for="item in list" :key="item.id" @click="selectedPatient(item)"
+      :class ='{selected:patientId === item.id}'>
         <div class="info">
           <span class="name">{{ item.name }}</span>
           <span class="id">{{ item.idCard.replace(/^(.{6}).+(.{4})$/, '$1********$2') }}</span>
           <span>{{ item.genderValue }}</span>
           <span>{{ item.age }}岁</span>
         </div>
-        <div class="icon"><cp-icon @click="showPopup(item)" name="user-edit" /></div>
+        <div class="icon"><cp-icon @click.stop="showPopup(item)" name="user-edit" /></div>
         <div class="tag" v-if="item.defaultFlag === 1">默认</div>
       </div>
       <div class="patient-add" v-if="list.length < 6" @click="showPopup()">
@@ -113,6 +145,10 @@ const  remove= async () =>{
         <p>添加患者</p>
       </div>
       <div class="patient-tip">最多可添加 6 人</div>
+      <!-- 底部按钮 -->
+      <div class="patient-next" v-if="isChange" @click="next">
+        <van-button type="primary" round block>下一步</van-button>
+      </div>
       <!--使用popup组件 -->
       <van-popup position="right" v-model:show="show">
         <cp-nav-bar
@@ -167,6 +203,27 @@ const  remove= async () =>{
     }
   }
 }
+.patient-change {
+  padding: 15px;
+  > h3 {
+    font-weight: normal;
+    margin-bottom: 5px;
+  }
+  > p {
+    color: var(--cp-text3);
+  }
+}
+.patient-next {
+  padding: 15px;
+  background-color: #fff;
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 80px;
+  box-sizing: border-box;
+}
+
 // 底部操作栏
 .van-action-bar {
   padding: 0 10px;
