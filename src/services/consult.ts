@@ -1,5 +1,7 @@
 import  {request} from "@/utils/request"
 import {
+  ConsultOrderPreData,
+  ConsultOrderPreParams,
   DoctorPage,
   FollowType,
   Image,
@@ -26,3 +28,6 @@ export  const uploadImage=(file:File)=>{
   fd.append('file',file)
   return request<Image>('upload','POST',fd)
 }
+
+ export const getConsultOrderPre =(params:ConsultOrderPreParams) =>
+   request<ConsultOrderPreData>('patient/consult/order/pre','GET',params)
