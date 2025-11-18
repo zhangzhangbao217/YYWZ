@@ -1,4 +1,4 @@
-import {PartialConsult} from '@/types/consult'
+import { ConsultIllness, PartialConsult} from '@/types/consult'
 import {defineStore} from 'pinia'
 import {ref} from 'vue'
 import { ConsultType } from '@/enums'
@@ -13,7 +13,15 @@ export const useConsultStore =defineStore(
     const setIllnessType =(type:0 | 1) =>(consult.value.illnessType=type)
     //记录科室
     const setDep =(depId:string) =>(consult.value.depId=depId)
-  return{consult ,setType ,setIllnessType,setDep}
+    //记录病情
+    const setIllness =(illness:ConsultIllness)=>{
+        consult.value.illnessDesc=illness.illnessDesc
+        consult.value.illnessTime=illness.illnessTime
+        consult.value.consultFlag=illness.consultFlag
+        consult.value.pictures=illness.pictures
+
+    }
+  return{consult ,setType ,setIllnessType,setDep,setIllness}
 
 },
   {
