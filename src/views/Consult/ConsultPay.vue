@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ConsultOrderPreData } from '@/types/consult'
-import { getConsultOrderPre } from '@/services/consult'
+import { createConsultOrder, getConsultOrderPre } from '@/services/consult'
 import { useConsultStore } from '@/stores'
 import { getPatientDetail } from '@/services/user'
 import { Patient } from '@/types/user'
+import { showToast } from 'vant'
 //获取预支付信息
 const payInfo = ref<ConsultOrderPreData>()
 const store = useConsultStore()
@@ -19,7 +20,7 @@ const loadData = async () => {
 }
 
 //获取患者详情
-const patient =ref<Patient>()
+const patient = ref<Patient>()
 const loadPatient = async () => {
   const res = await getPatientDetail(store.consult.patientId)
   patient.value = res.data
@@ -29,7 +30,24 @@ onMounted(() => {
   loadPatient()
 })
 //同意
-const agree =ref(false)
+const agree = ref(false)
+
+//生成订单
+const show = ref(false)
+const paymentMethod = ref<0 | 1>()
+const loading = ref(false)
+const orderId=ref('')
+const submit =async () => {
+  if (!agree.value) return showToast('请勾选我同意支付')
+  loading.value = true
+  //发送订单请求
+  const res = await createConsultOrder(store.consult)
+
+  loading.value = false
+  show.value = true
+  store.clear()
+  orderId.value=res.data.id
+}
 </script>
 
 <template>
@@ -50,18 +68,47 @@ const agree =ref(false)
     </van-cell-group>
     <div class="pay-space"></div>
     <van-cell-group>
-      <van-cell title="患者信息" :value="`${patient.name} | ${patient.genderValue} | ${patient.age}岁`"></van-cell>
+      <van-cell
+        title="患者信息"
+        :value="`${patient.name} | ${patient.genderValue} | ${patient.age}岁`"
+      ></van-cell>
       <van-cell title="病情描述" :label="store.consult.illnessDesc"></van-cell>
     </van-cell-group>
     <div class="pay-schema">
       <van-checkbox v-model="agree">我已同意 <span class="text">支付协议</span></van-checkbox>
     </div>
-    <van-submit-bar button-type="primary" :price="payInfo.actualPayment *100" button-text="立即支付" text-align="left" />
+    <van-submit-bar
+      button-type="primary"
+      :price="payInfo.actualPayment * 100"
+      button-text="立即支付"
+      text-align="left"
+      @click="submit"
+      :loading="loading"
+    />
+    <!--支付抽屉-->
+    <van-action-sheet v-model:show="show" title="选择支付方式">
+      <div class="pay-type">
+        <p class="amount">￥{{ payInfo.actualPayment.toFixed(2) }}</p>
+        <van-cell-group>
+          <van-cell title="微信支付" @click="paymentMethod = 0">
+            <template #icon><cp-icon name="consult-wechat" /></template>
+            <template #extra><van-checkbox :checked="paymentMethod === 0" /></template>
+          </van-cell>
+          <van-cell title="支付宝支付" @click="paymentMethod = 1">
+            <template #icon><cp-icon name="consult-alipay" /></template>
+            <template #extra><van-checkbox :checked="paymentMethod === 1" /></template>
+          </van-cell>
+        </van-cell-group>
+        <div class="btn">
+          <van-button type="primary" round block>立即支付</van-button>
+        </div>
+      </div>
+    </van-action-sheet>
   </div>
   <div class="consult-pay-page">
-    <cp-nav-bar title="支付"/>
-<!--   骨架组件 -->
-    <van-skeleton title :row="10" style="margin-top: 18px"/>
+    <cp-nav-bar title="支付" />
+    <!--   骨架组件 -->
+    <van-skeleton title :row="10" style="margin-top: 18px" />
   </div>
 </template>
 

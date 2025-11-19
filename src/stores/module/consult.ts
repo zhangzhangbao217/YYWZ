@@ -24,7 +24,9 @@ export const useConsultStore =defineStore(
     const setPatient =(id:string)=>(consult.value.patientId=id)
     //记录优惠卷
     const setCoupon =(id:string)=>(consult.value.couponId=id)
-  return{consult ,setType ,setIllnessType,setDep,setIllness,setPatient,setCoupon}
+    //清理数据
+    const clear =()=>(consult.value ={})
+  return{consult ,setType ,setIllnessType,setDep,setIllness,setPatient,setCoupon,clear}
 
 },
   {

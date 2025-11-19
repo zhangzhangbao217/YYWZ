@@ -31,3 +31,5 @@ export  const uploadImage=(file:File)=>{
 
  export const getConsultOrderPre =(params:ConsultOrderPreParams) =>
    request<ConsultOrderPreData>('patient/consult/order/pre','GET',params)
+
+export const createConsultOrder=(data:PageParams)=>request<{id:string}>('patient/consult/order' ,'POST',data)
