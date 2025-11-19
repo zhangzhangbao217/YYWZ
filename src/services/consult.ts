@@ -33,4 +33,11 @@ export  const uploadImage=(file:File)=>{
  export const getConsultOrderPre =(params:ConsultOrderPreParams) =>
    request<ConsultOrderPreData>('patient/consult/order/pre','GET',params)
 
-export const createConsultOrder=(data:PartialConsult)=>request<{id:string}>('patient/consult/order' ,'POST',data)
+export const createConsultOrder=(data:PartialConsult)=>
+  request<{id:string}>('patient/consult/order' ,'POST',data)
+
+export const getConsultOrderPayUrl =(params:{
+  paymentMethod: 0 | 1,
+  orderId:string,
+  payCallback:string
+}) =>request<{payUrl:string}>('patient/consult/pay','POST',params)

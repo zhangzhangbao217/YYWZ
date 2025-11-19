@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ConsultOrderPreData, PartialConsult } from '@/types/consult'
-import { createConsultOrder, getConsultOrderPre } from '@/services/consult'
+import { createConsultOrder, getConsultOrderPayUrl, getConsultOrderPre } from '@/services/consult'
 import { useConsultStore } from '@/stores'
 import { getPatientDetail } from '@/services/user'
 import { Patient } from '@/types/user'
-import { showConfirmDialog, showDialog, showToast } from 'vant'
+import { showConfirmDialog, showDialog, showLoadingToast, showToast } from 'vant'
 import { onBeforeRouteLeave, useRouter } from 'vue-router'
 //获取预支付信息
 const payInfo = ref<ConsultOrderPreData>()
@@ -41,9 +41,9 @@ onMounted(() => {
   if (!valid) {
     return showDialog({
       title: '温馨提示',
-      message:'问诊信息不完整请重新填写，如有未支付的问诊订单可在问诊记录中就继续支付',
-      closeOnPopstate:false
-    }).then(()=>{
+      message: '问诊信息不完整请重新填写，如有未支付的问诊订单可在问诊记录中就继续支付',
+      closeOnPopstate: false,
+    }).then(() => {
       router.push('/')
     })
   }
@@ -90,6 +90,17 @@ const onClose = () => {
       router.push('/user/consult')
       return true
     })
+}
+//支付逻辑
+const pay = async () => {
+  if (paymentMethod.value === undefined) return showToast('请选择支付方式')
+  showLoadingToast({ message: '跳转支付', duration: 0 })
+  const res = await getConsultOrderPayUrl({
+    orderId:orderId.value,
+    paymentMethod:paymentMethod.value,
+    payCallback:'http//localhost:5173/room'
+  })
+  window.location.href =res.data.payUrl
 }
 </script>
 
@@ -149,7 +160,7 @@ const onClose = () => {
           </van-cell>
         </van-cell-group>
         <div class="btn">
-          <van-button type="primary" round block>立即支付</van-button>
+          <van-button @click="pay" type="primary" round block>立即支付</van-button>
         </div>
       </div>
     </van-action-sheet>
