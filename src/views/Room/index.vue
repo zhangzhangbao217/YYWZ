@@ -7,10 +7,13 @@ import { onMounted, onUnmounted } from 'vue'
 import { baseURL } from '@/utils/request'
 import { useUserStore } from '@/stores'
 import { useRoute } from 'vue-router'
-
+import { Message, TimeMessages } from '@/types/room'
+import { MsgType } from '@/enums'
+import {ref} from 'vue'
 
 const store = useUserStore()
 const route = useRoute()
+const list =ref<Message[]>([])
 let socket: Socket
 onMounted(() => {
   socket = io(baseURL, {
@@ -28,10 +31,25 @@ onMounted(() => {
     console.log('连接关闭')
   })
   socket.on('error', (err) => {
-    console.log('发生错误',err)
+    console.log('发生错误', err)
   })
-  socket.on('chatMsgList',(res)=>{
-    console.log(res)
+  //获取聊天记录，如果是对一次（默认消息）
+  socket.on('chatMsgList', ({ data }: { data: TimeMessages[] }) => {
+    //data数据===>[{createTime},...items]
+    const arr: Message[] = []
+    data.forEach((item) => {
+      arr.push({
+        msgType: MsgType.Notify,
+        msg: {
+          content: item.createTime,
+        },
+        createTime: item.createTime,
+        id: item.createTime,
+      })
+      arr.push(...item.items)
+    })
+    //追加消息列表
+      list.value.unshift(...arr)
   })
 })
 onUnmounted(() => {
