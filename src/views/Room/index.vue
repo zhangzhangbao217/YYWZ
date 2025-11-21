@@ -16,6 +16,7 @@ const route = useRoute()
 const list =ref<Message[]>([])
 let socket: Socket
 onMounted(() => {
+
   socket = io(baseURL, {
     auth: {
       token: `Bearer ${store.user?.token}`,
@@ -35,6 +36,7 @@ onMounted(() => {
   })
   //获取聊天记录，如果是对一次（默认消息）
   socket.on('chatMsgList', ({ data }: { data: TimeMessages[] }) => {
+
     //data数据===>[{createTime},...items]
     const arr: Message[] = []
     data.forEach((item) => {
@@ -60,11 +62,17 @@ onUnmounted(() => {
   <div class="room-page">
     <cp-nav-bar title="问诊室"></cp-nav-bar>
     <!--状态栏 -->
-    <room-status></room-status>
+    <room-status>
+
+    </room-status>
+    <!-- 消息-->
+    <room-message
+    v-for="item in list"
+    :key="item.id"
+    :item="item"
+    ></room-message>
     <!--操作栏-->
     <room-action></room-action>
-    <!-- 消息-->
-    <room-message></room-message>
   </div>
 </template>
 <style scoped lang="scss">

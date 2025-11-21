@@ -1,22 +1,13 @@
 <script setup lang="ts">
-import { IllnessTime } from '@/enums'
 import { computed, ref, onMounted } from 'vue'
 import { ConsultIllness, } from '@/types/consult'
 import { uploadImage } from '@/services/consult'
 import { showConfirmDialog, showToast, UploaderAfterRead, UploaderFileListItem } from 'vant'
 import { useConsultStore } from '@/stores'
 import { useRouter } from 'vue-router'
+import {timeOptions} from '@/services/constants'
+import {flagOptions} from '@/services/constants'
 
-const timeOptions = [
-  { label: '一周内', value: IllnessTime.Week },
-  { label: '一月内', value: IllnessTime.Month },
-  { label: '半年内', value: IllnessTime.HalfYear },
-  { label: '半年以上内', value: IllnessTime.More },
-]
-const flagOptions = [
-  { label: '就诊过', value: 1 },
-  { label: '没就诊过', value: 0 },
-]
 //病情描述
 const form = ref<ConsultIllness>({
   illnessDesc: '',
