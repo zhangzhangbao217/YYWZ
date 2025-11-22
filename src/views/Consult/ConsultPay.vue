@@ -98,9 +98,9 @@ const pay = async () => {
   const res = await getConsultOrderPayUrl({
     orderId:orderId.value,
     paymentMethod:paymentMethod.value,
-    payCallback:'http//localhost:5173/room'
+    payCallback: 'http"//localhost:5173/room'  // 使用相对路径
   })
-  window.location.href =res.data.payUrl
+ window.location.href=res.data.payUrl
 }
 </script>
 

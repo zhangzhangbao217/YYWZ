@@ -11,19 +11,23 @@ import { Message, TimeMessages } from '@/types/room'
 import { MsgType, OrderType } from '@/enums'
 import { ConsultOrderItem, Image } from '@/types/consult'
 import { getConsultOrderDetail } from '@/services/consult'
+import dayjs from 'dayjs'
+import { showToast } from 'vant'
 
 const consult = ref<ConsultOrderItem>()
 const loadConsult = async () => {
-  const res = await getConsultOrderDetail(route.query.orderId as string)
+  const res = await getConsultOrderDetail(route.query.orderId as string);
+  console.log("接口完整返回:", res);
   consult.value = res.data.data
 }
 
 const store = useUserStore()
 const route = useRoute()
 const list = ref<Message[]>([])
+const initialMsg=ref(true)
 let socket: Socket
 onMounted(() => {
-  // console.log( route.query.orderId)
+  // console.log( route.query.orderId)-----------------
   loadConsult()
   socket = io(baseURL, {
     auth: {
@@ -46,7 +50,9 @@ onMounted(() => {
   socket.on('chatMsgList', ({ data }: { data: TimeMessages[] }) => {
     //data数据===>[{createTime},...items]
     const arr: Message[] = []
-    data.forEach((item) => {
+    data.forEach((item ,i) => {
+      //记录每一段消息中最早的消息时间，获取聊天记录需要使用
+      if(i===0) time.value=item.createTime
       arr.push({
         msgType: MsgType.Notify,
         msg: {
@@ -59,6 +65,16 @@ onMounted(() => {
     })
     //追加消息列表
     list.value.unshift(...arr)
+
+    loading.value = false
+    if(!arr.length)return showToast('没有更多聊天记录了')
+    if(initialMsg.value){
+      //第一次需要滚动到最新的消息
+      nextTick(()=>{
+        window.scroll(0,document.body.scrollHeight)
+        initialMsg.value = false
+      })
+    }
   })
   //监听订单状态变化
   socket.on('statusChange', () => loadConsult())
@@ -95,14 +111,20 @@ const onSendImage = (image: Image) => {
     }
   })
 }
+//下拉刷新
+const loading=ref(false)
+const time =ref(dayjs().format('YYYY-MM-DD HH:mm:ss'))
+const onRefresh=()=>{
+socket.emit('getChatMsgList',20,time.value,consult.value.id)
+}
 </script>
 <template>
   <div class="room-page">
     <cp-nav-bar title="问诊室"></cp-nav-bar>
     <!--状态栏 -->
     <room-status :status="consult?.status" :countdown="consult?.countdown" />
-    <!-- 消息-->
-    <room-message v-for="item in list" :key="item.id" :item="item" />
+
+    <van-pull-refresh v-model="loading" @refresh="onRefresh"><!-- 消息--><room-message v-for="item in list" :key="item.id" :item="item" /> </van-pull-refresh>
     <!--操作栏-->
     <room-action
       @send-text="onSendText"

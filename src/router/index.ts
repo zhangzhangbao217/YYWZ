@@ -48,7 +48,8 @@ const router: Router = createRouter({
       component: () => import('@/views/Room/index.vue'),
       meta:{title:'问诊123'},
       beforeEnter(to){
-        if(to.query.payResult==='false')return '/user/consult'
+        if(to.query.payResult ==='false') return '/user/consult'
+
       }
     },
     {
