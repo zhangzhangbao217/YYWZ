@@ -66,7 +66,7 @@ const formTime =(time:string)=>dayjs(time).format('HH:mm')
   <!--      <span>订单取消</span>-->
   <!--    </div>-->
   <!--  </div>-->
-   发送文字
+<!--   发送文字-->
     <div class="msg msg-to" v-if="item.msgType ===MsgType.MsgText &&item.from===store.user?.id">
       <div class="content">
         <div class="time">{{formTime(item.createTime)}}</div>
@@ -74,18 +74,18 @@ const formTime =(time:string)=>dayjs(time).format('HH:mm')
       </div>
       <van-image :src="item.fromAvatar" />
     </div>
-  <!-- 发送图片 -->
-  <!--  <div class="msg msg-to">-->
-  <!--    <div class="content">-->
-  <!--      <div class="time">20:12</div>-->
-  <!--      <van-image-->
-  <!--        fit="contain"-->
-  <!--        src="https://yjy-oss-files.oss-cn-zhangjiakou.aliyuncs.com/tuxian/popular_3.jpg"-->
-  <!--      />-->
-  <!--    </div>-->
-  <!--    <van-image src="https://yjy-oss-files.oss-cn-zhangjiakou.aliyuncs.com/tuxian/popular_3.jpg" />-->
-  <!--  </div>-->
-   接收文字
+<!--   发送图片-->
+    <div class="msg msg-to" v-if="item.msgType ===MsgType.MsgImage &&item.from===store.user?.id">
+      <div class="content">
+        <div class="time">{{formTime(item.createTime)}}</div>
+        <van-image
+          fit="contain"
+          :src="item.msg.picture?.url"
+        />
+      </div>
+      <van-image :src="item.fromAvatar" />
+    </div>
+<!--   接收文字-->
     <div class="msg msg-from" v-if="item.msgType ===MsgType.MsgText &&item.from!==store.user?.id">
       <van-image :src="item.fromAvatar" />
       <div class="content">
@@ -93,17 +93,17 @@ const formTime =(time:string)=>dayjs(time).format('HH:mm')
         <div class="pao">{{item.msg.content}}</div>
       </div>
     </div>
-  <!-- 接收图片 -->
-  <!--  <div class="msg msg-from">-->
-  <!--    <van-image src="https://yjy-oss-files.oss-cn-zhangjiakou.aliyuncs.com/tuxian/popular_3.jpg" />-->
-  <!--    <div class="content">-->
-  <!--      <div class="time">20:12</div>-->
-  <!--      <van-image-->
-  <!--        fit="contain"-->
-  <!--        src="https://yjy-oss-files.oss-cn-zhangjiakou.aliyuncs.com/tuxian/popular_3.jpg"-->
-  <!--      />-->
-  <!--    </div>-->
-  <!--  </div>-->
+<!--   接收图片 -->
+    <div class="msg msg-from" v-if="item.msgType ===MsgType.MsgImage &&item.from!==store.user?.id">
+      <van-image :src="item.fromAvatar" />
+      <div class="content">
+        <div class="time">{{formTime(item.createTime)}}</div>
+        <van-image
+          fit="contain"
+          :src="item.msg.picture?.url"
+        />
+      </div>
+    </div>
   <!-- 处方卡片 -->
   <!--  <div class="msg msg-recipe">-->
   <!--    <div class="content">-->

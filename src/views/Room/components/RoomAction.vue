@@ -1,15 +1,28 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { showLoadingToast, UploaderAfterRead } from 'vant'
+import { uploadImage } from '@/services/consult'
+import { Image } from '@/types/consult'
 defineProps<{
-  disabled: boolean;
+  disabled: boolean
 }>()
-const emit =defineEmits<{
-  (e:'send-text',text:string):void
+const emit = defineEmits<{
+  (e: 'send-text', text: string): void
+  (e: 'send-image', image:Image): void
 }>()
-const text=ref('')
-const sendText=()=>{
-emit('send-text',text.value)
-  text.value=''
+const text = ref('')
+const sendText = () => {
+  emit('send-text', text.value)
+  text.value = ''
+}
+//提交图片
+const sendImage: UploaderAfterRead = async (item) => {
+  if (Array.isArray(item)) return
+  if (!item.file) return
+  const t = showLoadingToast({ message: '正在上传', duration: 0 })
+  const res = await uploadImage(item.file)
+  t.close()
+ emit('send-image',res.data)
 }
 </script>
 
@@ -25,7 +38,7 @@ emit('send-text',text.value)
       v-model="text"
       @keyup.enter="sendText"
     ></van-field>
-    <van-uploader :preview-image="false" :disabled="disabled">
+    <van-uploader :after-read="sendImage" :preview-image="false" :disabled="disabled">
       <cp-icon name="consult-img" />
     </van-uploader>
   </div>

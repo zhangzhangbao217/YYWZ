@@ -9,13 +9,13 @@ import { useUserStore } from '@/stores'
 import { useRoute } from 'vue-router'
 import { Message, TimeMessages } from '@/types/room'
 import { MsgType, OrderType } from '@/enums'
-import { ConsultOrderItem } from '@/types/consult'
+import { ConsultOrderItem, Image } from '@/types/consult'
 import { getConsultOrderDetail } from '@/services/consult'
 
 const consult = ref<ConsultOrderItem>()
 const loadConsult = async () => {
   const res = await getConsultOrderDetail(route.query.orderId as string)
-  consult.value = res.data
+  consult.value = res.data.data
 }
 
 const store = useUserStore()
@@ -66,7 +66,7 @@ onMounted(() => {
   socket.on('receiveChatMsg', async (event) => {
     list.value.push(event)
     await nextTick()
-    window.scrollTo(0,document.body.scrollHeight)
+    window.scrollTo(0, document.body.scrollHeight)
   })
 })
 
@@ -84,6 +84,17 @@ const onSendText = (text: string) => {
     },
   })
 }
+//发送图片信息
+const onSendImage = (image: Image) => {
+  socket.emit('sendChatMsg',{
+    form: store.user?.id,
+    to: consult.value?.docInfo?.id,
+    msgType:MsgType.MsgImage,
+    msg:{
+      picture: image,
+    }
+  })
+}
 </script>
 <template>
   <div class="room-page">
@@ -93,7 +104,11 @@ const onSendText = (text: string) => {
     <!-- 消息-->
     <room-message v-for="item in list" :key="item.id" :item="item" />
     <!--操作栏-->
-    <room-action @send-text="onSendText" :disabled="consult?.status !== OrderType.ConsultChat" />
+    <room-action
+      @send-text="onSendText"
+      @send-image="onSendImage"
+      :disabled="consult?.status !== OrderType.ConsultChat"
+    />
   </div>
 </template>
 <style scoped lang="scss">
