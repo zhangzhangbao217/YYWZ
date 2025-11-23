@@ -15,7 +15,7 @@
           <cp-icon :name="`home-article-${active ? 'active' : 'default'}`"></cp-icon>
         </template>
       </van-tabbar-item>
-      <van-tabbar-item to="/notify">
+      <van-tabbar-item to="/notify" :badge=" count || ''">
         消息通知
         <template #icon="{ active }">
           <cp-icon :name="`home-notice-${active ? 'active' : 'default'}`"></cp-icon>
@@ -31,7 +31,15 @@
   </div>
 </template>
 
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { onMounted, ref } from 'vue'
+import { getUnreadMessage } from '@/services/user'
+const count = ref<number>()
+onMounted(async ()=>{
+  const res= await getUnreadMessage()
+  count.value=res.data
+})
+</script>
 
 <style lang="scss" scoped>
 .layout-page {
