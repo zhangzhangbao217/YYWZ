@@ -1,22 +1,37 @@
 <script setup lang="ts">
 import { EvaluateDoc } from '@/types/room'
-import  {ref,computed} from 'vue'
+import { ref, computed, inject, Ref } from 'vue'
 import { showToast } from 'vant'
-
+import { ConsultOrderItem } from '@/types/consult'
+import { evaluateConsultOrder } from '@/services/consult'
 
 defineProps<{
   evaluatedOC?: EvaluateDoc
 }>()
-
+//注入问诊订单
+const consult = inject<Ref<ConsultOrderItem>>('consult')
+const completeEva =inject<(score:number) => void>('completeEva')
 //收集数据
-const score =ref(0)
-const content =ref('')
-const anonymousFlag=ref(false)
-const disabled = computed(()=>!score.value || !content.value)
-const onSubmit =()=>{
-  if(!score.value) return showToast('请选择评分')
-  if(!content.value) return showToast('请填写评价')
+const score = ref(0)
+const content = ref('')
+const anonymousFlag = ref(false)
+const disabled = computed(() => !score.value || !content.value)
+const onSubmit = async () => {
+  if (!score.value) return showToast('请选择评分')
+  if (!content.value) return showToast('请填写评价')
+  if (!consult?.value) return showToast('未找到订单')
   //可以提交评价
+  if (!consult?.value.docInfo) {
+    await evaluateConsultOrder({
+      docId: consult?.value.docInfo?.id,
+      orderId: consult?.value.id,
+      score: score.value,
+      content: content.value,
+      anonymousFlag: anonymousFlag.value ? 1 : 0
+    })
+    // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+    completeEva && completeEva(score.value)
+  }
 }
 </script>
 
@@ -25,7 +40,7 @@ const onSubmit =()=>{
     <p class="title">医生服务评价</p>
     <p class="desc">我们会更加努力提升服务质量</p>
     <van-rate
-      :modelValue="3"
+      :modelValue="evaluatedOC.score"
       size="7vw"
       gutter="3vw"
       color="#FADB14"
@@ -54,7 +69,9 @@ const onSubmit =()=>{
     ></van-field>
     <div class="footer">
       <van-checkbox v-model="anonymousFlag">匿名评价</van-checkbox>
-      <van-button :class="{disabled}" @click="onSubmit" type="primary" size="small" round> 提交评价 </van-button>
+      <van-button :class="{ disabled }" @click="onSubmit" type="primary" size="small" round>
+        提交评价
+      </van-button>
     </div>
   </div>
 </template>
