@@ -6,7 +6,8 @@ import { Image } from '@/types/consult'
 import { showImagePreview, showToast } from 'vant'
 import { useUserStore } from '@/stores'
 import dayjs from 'dayjs'
-import {getPrescriptionPic} from '@/services/consult'
+import { getPrescriptionPic } from '@/services/consult'
+import EvaluateCard from '@/views/Room/components/EvaluateCard.vue'
 
 defineProps<{
   item: Message
@@ -27,9 +28,9 @@ const store = useUserStore()
 const formTime = (time: string) => dayjs(time).format('HH:mm')
 
 //查看处方
-const onShowPrescription = async (id?: string) =>{
-  if(id){
-    const res =await getPrescriptionPic(id)
+const onShowPrescription = async (id?: string) => {
+  if (id) {
+    const res = await getPrescriptionPic(id)
     showImagePreview(res.data.url)
   }
 }
@@ -70,11 +71,11 @@ const onShowPrescription = async (id?: string) =>{
     </div>
   </div>
   <!-- 通知-结束 -->
-  <!--  <div class="msg msg-tip msg-tip-cancel">-->
-  <!--    <div class="content">-->
-  <!--      <span>订单取消</span>-->
-  <!--    </div>-->
-  <!--  </div>-->
+  <div class="msg msg-tip msg-tip-cancel" v-if="item.msgType === MsgType.CardPre">
+    <div class="content">
+      <span>{{ item.msg.content }}</span>
+    </div>
+  </div>
   <!--   发送文字-->
   <div class="msg msg-to" v-if="item.msgType === MsgType.MsgText && item.from === store.user?.id">
     <div class="content">
@@ -116,7 +117,9 @@ const onShowPrescription = async (id?: string) =>{
       <div class="head van-hairline--bottom">
         <div class="head-tit">
           <h3>电子处方</h3>
-          <p @click="onShowPrescription(item.msg.prescription.id)">原始处方 <van-icon name="arrow"></van-icon></p>
+          <p @click="onShowPrescription(item.msg.prescription.id)">
+            原始处方 <van-icon name="arrow"></van-icon>
+          </p>
         </div>
         <p>
           {{ item.msg.prescription.name }} {{ item.msg.prescription.genderValue }}
@@ -127,16 +130,22 @@ const onShowPrescription = async (id?: string) =>{
       <div class="body">
         <div class="body-item" v-for="med in item.msg.prescription.medicines" :key="med.id">
           <div class="durg">
-            <p>{{ med.name }} {{med.specs}}</p>
-            <p>{{med.usageDosag}}</p>
+            <p>{{ med.name }} {{ med.specs }}</p>
+            <p>{{ med.usageDosag }}</p>
           </div>
-          <div class="num">x{{med.quantity}}</div>
+          <div class="num">x{{ med.quantity }}</div>
         </div>
       </div>
       <div class="foot"><span>购买药品</span></div>
     </div>
   </div>
   <!-- 评价卡片，后期实现 -->
+  <div
+    class="msg msg-comment"
+    v-if="item.msgType === MsgType.CardEva || item.msgType === MsgType.CardEvaForm"
+  >
+    <evaluate-card :evaluated="item.msg.evaluateDoc"/>
+  </div>
 </template>
 
 <style lang="scss" scoped>
