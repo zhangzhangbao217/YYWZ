@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import ConsultItem from './Consultltem.vue'
+import ConsultItem from './ConsultItem.vue'
 import { ConsultType } from '@/enums'
 
 
