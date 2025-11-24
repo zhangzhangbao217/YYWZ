@@ -197,3 +197,12 @@ export type ConsultOrderItem = Consult & {
   actualPayment: number
 }
 
+export type ConsultOrderListParams = PageParams &{
+  type:ConsultType
+}
+
+export type ConsultOrderPage={
+  total:number,
+  pageTotal:number,
+  rows:ConsultOrderItem
+}
