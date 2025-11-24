@@ -2,6 +2,8 @@
 import { ConsultOrderItem } from '@/types/consult'
 import { OrderType } from '@/enums'
 import  {ref,computed} from 'vue'
+import { cancelOrder } from '@/services/consult'
+import { showLoadingToast, showToast } from 'vant'
 
 const props= defineProps<{
   item: ConsultOrderItem
@@ -16,6 +18,26 @@ const actions = computed(() =>[
 const onSelect=()=>{
   console.log('选择')
 }
+//取消订单
+const loading =ref(false)
+const cancelConsultOrder = async (item:ConsultOrderItem) => {
+  try {
+    loading.value=true
+    await cancelOrder(item.id)
+    item.status =OrderType.ConsultCancel
+    item.statusValue='已取消'
+    showLoadingToast('取消成功')
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  }catch(error){
+  showToast('取消失败')
+  }finally {
+    loading.value=false
+  }
+}
+
+
+
+
 </script>
 
 <template>
@@ -47,7 +69,7 @@ const onSelect=()=>{
     </div>
 <!--    未支付-->
     <div class="foot" v-if="item.status === OrderType.ConsultPay">
-      <van-button class="gray" plain size="small" round>取消问诊</van-button>
+      <van-button  :loading="loading" @click="cancelConsultOrder(item)" class="gray" plain size="small" round>取消问诊</van-button>
       <van-button type="primary" plain size="small" round :to="`/user/consult/${item.id}`">去支付</van-button>
     </div>
 <!--    待接诊-->
