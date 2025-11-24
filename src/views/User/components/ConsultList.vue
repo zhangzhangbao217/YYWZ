@@ -19,14 +19,20 @@ const loading = ref(false)
 const finished = ref(false)
 const list = ref<ConsultOrderItem[]>([])
 const onLoad = async () => {
-  const res =await getConsultOrderList(params.value)
- list.value.push(...res.data.rows)
-  if(params.value.current <res.data.pageTotal){
+  const res = await getConsultOrderList(params.value)
+  list.value.push(...res.data.rows)
+  if (params.value.current < res.data.pageTotal) {
     params.value.current++
-  }else {
-    finished.value=true
+  } else {
+    finished.value = true
   }
   loading.value = false
+}
+//删除订单
+const onDelete = (id: string) => {
+  list.value = list.value.filter((item) => item.id !== id)
+  //如果删除订单后，没有数据了
+  if (!list.value.length) onLoad()
 }
 </script>
 
@@ -38,7 +44,7 @@ const onLoad = async () => {
       finished-text="没有更多了"
       @load="onLoad"
     >
-      <consult-item v-for="item in list" :key="item.id" :item="item" />
+      <consult-item @on-delete="onDelete" v-for="item in list" :key="item.id" :item="item" />
     </van-list>
   </div>
 </template>

@@ -1,43 +1,60 @@
 <script setup lang="ts">
 import { ConsultOrderItem } from '@/types/consult'
 import { OrderType } from '@/enums'
-import  {ref,computed} from 'vue'
-import { cancelOrder } from '@/services/consult'
+import { ref, computed } from 'vue'
+import { cancelOrder, deleteOrder } from '@/services/consult'
 import { showLoadingToast, showToast } from 'vant'
 
-const props= defineProps<{
+const props = defineProps<{
   item: ConsultOrderItem
 }>()
 
 //更多操作
-const showPopover=ref(false)
-const actions = computed(() =>[
-  {text:'查看处方',disabled:!props.item.prescriptionId},
-  {text:'删除订单'}
+const showPopover = ref(false)
+const actions = computed(() => [
+  { text: '查看处方', disabled: !props.item.prescriptionId },
+  { text: '删除订单' },
 ])
-const onSelect=()=>{
-  console.log('选择')
-}
-//取消订单
-const loading =ref(false)
-const cancelConsultOrder = async (item:ConsultOrderItem) => {
-  try {
-    loading.value=true
-    await cancelOrder(item.id)
-    item.status =OrderType.ConsultCancel
-    item.statusValue='已取消'
-    showLoadingToast('取消成功')
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  }catch(error){
-  showToast('取消失败')
-  }finally {
-    loading.value=false
+const onSelect = (action:{text:string},i:number) => {
+  if(i===1){
+    deleteConsultOrder(props.item)
   }
 }
+//取消订单
+const loading = ref(false)
+const cancelConsultOrder = async (item: ConsultOrderItem) => {
+  try {
+    loading.value = true
+    await cancelOrder(item.id)
+    item.status = OrderType.ConsultCancel
+    item.statusValue = '已取消'
+    showLoadingToast('取消成功')
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  } catch (error) {
+    showToast('取消失败')
+  } finally {
+    loading.value = false
+  }
+}
+const emit= defineEmits<{
+  (e:'on-delete',id:string): void
+}>()
+//删除订单
+const deleteLoading = ref(false)
+const deleteConsultOrder = async (item: ConsultOrderItem) => {
+  try {
+    deleteLoading.value = true
+    await deleteOrder(item.id)
+    showToast('删除成功')
+    emit('on-delete',item.id)
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  }catch(error){
+    showToast('删除失败')
+  }finally {
+    deleteLoading.value = false
+  }
 
-
-
-
+}
 </script>
 
 <template>
@@ -67,36 +84,57 @@ const cancelConsultOrder = async (item:ConsultOrderItem) => {
         <div class="body-value tip">{{ item.createTime }}</div>
       </div>
     </div>
-<!--    未支付-->
+    <!--    未支付-->
     <div class="foot" v-if="item.status === OrderType.ConsultPay">
-      <van-button  :loading="loading" @click="cancelConsultOrder(item)" class="gray" plain size="small" round>取消问诊</van-button>
-      <van-button type="primary" plain size="small" round :to="`/user/consult/${item.id}`">去支付</van-button>
+      <van-button
+        :loading="loading"
+        @click="cancelConsultOrder(item)"
+        class="gray"
+        plain
+        size="small"
+        round
+        >取消问诊</van-button
+      >
+      <van-button type="primary" plain size="small" round :to="`/user/consult/${item.id}`"
+        >去支付</van-button
+      >
     </div>
-<!--    待接诊-->
+    <!--    待接诊-->
     <div class="foot" v-if="item.status === OrderType.ConsultWait">
       <van-button class="gray" plain size="small" round>取消问诊</van-button>
-      <van-button type="primary" plain size="small" round :to="`/room?orderId=${item.id}`">继续沟通</van-button>
+      <van-button type="primary" plain size="small" round :to="`/room?orderId=${item.id}`"
+        >继续沟通</van-button
+      >
     </div>
-<!--    咨询中-->
+    <!--    咨询中-->
     <div class="foot" v-if="item.status === OrderType.ConsultChat">
-      <van-button v-if="item.prescriptionId" class="gray" plain size="small" round>查看处方</van-button>
-      <van-button type="primary" plain size="small" round :to="`/room?orderId=${item.id}`">继续沟通</van-button>
+      <van-button v-if="item.prescriptionId" class="gray" plain size="small" round
+        >查看处方</van-button
+      >
+      <van-button type="primary" plain size="small" round :to="`/room?orderId=${item.id}`"
+        >继续沟通</van-button
+      >
     </div>
-<!--     已完成-->
+    <!--     已完成-->
     <div class="foot" v-if="item.status === OrderType.ConsultComplete">
       <div class="more">
-        <van-popover placement="top-start" v-model:show="showPopover" :actions="actions" @select="onSelect"  >
+        <van-popover
+          placement="top-start"
+          v-model:show="showPopover"
+          :actions="actions"
+          @select="onSelect"
+        >
           <template #reference>更多</template>
         </van-popover>
-
-
       </div>
-      <van-button class="gray" plain size="small" round :to="`/room?orderId=${item.id}`">问诊记录</van-button>
+      <van-button class="gray" plain size="small" round :to="`/room?orderId=${item.id}`"
+        >问诊记录</van-button
+      >
       <van-button v-if="item.evaluateId" class="gray" plain size="small" round>查看评价</van-button>
-      <van-button v-else type="primary" plain size="small" round >写评价</van-button>
+      <van-button v-else type="primary" plain size="small" round>写评价</van-button>
     </div>
     <div class="foot" v-if="item.status === OrderType.ConsultCancel">
-      <van-button class="gray" plain size="small" round>删除订单</van-button>
+      <van-button :loading="deleteLoading" @click="deleteConsultOrder(item)" class="gray" plain size="small" round>删除订单</van-button>
       <van-button type="primary" plain size="small" round :to="`/`">咨询其它的医生</van-button>
     </div>
   </div>
