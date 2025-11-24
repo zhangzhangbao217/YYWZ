@@ -4,6 +4,7 @@ import { OrderType } from '@/enums'
 import { ref, computed } from 'vue'
 import { cancelOrder, deleteOrder } from '@/services/consult'
 import { showLoadingToast, showToast } from 'vant'
+import { useShowPrescription } from '@/composables'
 
 const props = defineProps<{
   item: ConsultOrderItem
@@ -16,6 +17,9 @@ const actions = computed(() => [
   { text: '删除订单' },
 ])
 const onSelect = (action:{text:string},i:number) => {
+  if(i ===0){
+    onShowPrescription(props.item.prescriptionId)
+  }
   if(i===1){
     deleteConsultOrder(props.item)
   }
@@ -55,6 +59,8 @@ const deleteConsultOrder = async (item: ConsultOrderItem) => {
   }
 
 }
+//查看处方
+const {onShowPrescription} =useShowPrescription()
 </script>
 
 <template>
@@ -108,7 +114,7 @@ const deleteConsultOrder = async (item: ConsultOrderItem) => {
     </div>
     <!--    咨询中-->
     <div class="foot" v-if="item.status === OrderType.ConsultChat">
-      <van-button v-if="item.prescriptionId" class="gray" plain size="small" round
+      <van-button v-if="item.prescriptionId" class="gray" plain size="small" round @click="onShowPrescription(item.prescriptionId)"
         >查看处方</van-button
       >
       <van-button type="primary" plain size="small" round :to="`/room?orderId=${item.id}`"

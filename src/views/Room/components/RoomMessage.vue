@@ -6,8 +6,8 @@ import { Image } from '@/types/consult'
 import { showImagePreview, showToast } from 'vant'
 import { useUserStore } from '@/stores'
 import dayjs from 'dayjs'
-import { getPrescriptionPic } from '@/services/consult'
 import EvaluateCard from '@/views/Room/components/EvaluateCard.vue'
+import { useShowPrescription } from '@/composables'
 
 defineProps<{
   item: Message
@@ -28,12 +28,7 @@ const store = useUserStore()
 const formTime = (time: string) => dayjs(time).format('HH:mm')
 
 //查看处方
-const onShowPrescription = async (id?: string) => {
-  if (id) {
-    const res = await getPrescriptionPic(id)
-    showImagePreview(res.data.url)
-  }
-}
+const {onShowPrescription} =useShowPrescription()
 </script>
 
 <template>
