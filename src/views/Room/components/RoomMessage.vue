@@ -144,7 +144,7 @@ const onShowPrescription = async (id?: string) => {
     class="msg msg-comment"
     v-if="item.msgType === MsgType.CardEva || item.msgType === MsgType.CardEvaForm"
   >
-    <evaluate-card :evaluated="item.msg.evaluateDoc"/>
+    <evaluate-card  :evaluated="item.msg.evaluateDoc"/>
   </div>
 </template>
 
