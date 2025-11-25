@@ -32,6 +32,7 @@ const onCopy =async () => {
   await copy(item.value?.orderNo || '')
   showToast('已复制')
 }
+const show =ref(false);
 </script>
 
 <template>
@@ -97,7 +98,7 @@ const onCopy =async () => {
       <van-button type="default" round :loading="loading" @click="cancelConsultOrder(item!)"
         >取消问诊</van-button
       >
-      <van-button type="primary" round>继续支付</van-button>
+      <van-button type="primary" round @click="show=true">继续支付</van-button>
     </div>
     <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultWait">
       <van-button type="default" round :loading="loading" @click="cancelConsultOrder(item!)"
@@ -134,8 +135,13 @@ const onCopy =async () => {
       >
       <van-button type="primary" round :to="`/`">咨询其他医生</van-button>
     </div>
+    <!-- 支付抽屉-->
+    <cp-pay-sheet
+      v-model:show=show
+      :orderId="item.id"
+      :actual-payment="item.payment"
+    ></cp-pay-sheet>
   </div>
-
   <div class="consult-detail-page" v-else>
     <cp-nav-bar title="问诊详情"></cp-nav-bar>
     <van-skeleton title :row="4" style="margin-top: 30px"></van-skeleton>
