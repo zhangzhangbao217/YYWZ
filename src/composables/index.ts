@@ -1,8 +1,9 @@
 
 import { ref } from 'vue'
-import {  FollowType } from '@/types/consult'
-import { followOrUnfollow, getPrescriptionPic } from '@/services/consult'
-import { showImagePreview } from 'vant'
+import { ConsultOrderItem, FollowType } from '@/types/consult'
+import { cancelOrder, followOrUnfollow, getPrescriptionPic } from '@/services/consult'
+import { showImagePreview, showLoadingToast, showToast } from 'vant'
+import { OrderType } from '@/enums'
 //vue3概念： 通过组合式API封装 数据逻辑 在一起的函数，组合式函数 useXxx
 // composable
 export  const useFollow =(type:FollowType='doc')=>{
@@ -28,3 +29,24 @@ export const useShowPrescription =()=>{
   }
   return{onShowPrescription}
 }
+
+//取消订单
+ export const useCancelOrder =()=>{
+   //取消订单
+   const loading = ref(false)
+   const cancelConsultOrder = async (item: ConsultOrderItem) => {
+     try {
+       loading.value = true
+       await cancelOrder(item.id)
+       item.status = OrderType.ConsultCancel
+       item.statusValue = '已取消'
+       showLoadingToast('取消成功')
+       // eslint-disable-next-line @typescript-eslint/no-unused-vars
+     } catch (error) {
+       showToast('取消失败')
+     } finally {
+       loading.value = false
+     }
+   }
+   return {loading,cancelConsultOrder}
+ }

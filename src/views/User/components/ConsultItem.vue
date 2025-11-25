@@ -2,8 +2,8 @@
 import { ConsultOrderItem } from '@/types/consult'
 import { OrderType } from '@/enums'
 import { ref } from 'vue'
-import { cancelOrder, deleteOrder } from '@/services/consult'
-import { showLoadingToast, showToast } from 'vant'
+import { deleteOrder } from '@/services/consult'
+import { showToast } from 'vant'
 import { useShowPrescription } from '@/composables'
 import ConsultMore from '@/views/User/components/ConsultMore.vue'
 
@@ -26,21 +26,7 @@ defineProps<{
 //   }
 // }
 //取消订单
-const loading = ref(false)
-const cancelConsultOrder = async (item: ConsultOrderItem) => {
-  try {
-    loading.value = true
-    await cancelOrder(item.id)
-    item.status = OrderType.ConsultCancel
-    item.statusValue = '已取消'
-    showLoadingToast('取消成功')
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  } catch (error) {
-    showToast('取消失败')
-  } finally {
-    loading.value = false
-  }
-}
+const  {loading,cancelConsultOrder} = useShowPrescription()
 const emit= defineEmits<{
   (e:'on-delete',id:string): void
 }>()
