@@ -7,6 +7,8 @@ import { OrderType } from '@/enums'
 import { getConsultFlagText, getIllnessTimeText } from '@/utils/filter'
 import ConsultMore from '@/views/User/components/ConsultMore.vue'
 import { useCancelOrder, useDeleteOrder, useShowPrescription } from '@/composables'
+import { useClipboard } from '@vueuse/core'
+import { showToast } from 'vant'
 
 const route = useRoute()
 const item = ref<ConsultOrderItem>()
@@ -17,11 +19,19 @@ onMounted(async () => {
 const { loading, cancelConsultOrder } = useCancelOrder()
 
 const router = useRouter()
-const { loading:deleteLoading,deleteConsultOrder} = useDeleteOrder(() => {
+const { loading: deleteLoading, deleteConsultOrder } = useDeleteOrder(() => {
   router.push('/user/consult')
   //查看处方
 })
-const  {onShowPrescription} =useShowPrescription()
+const { onShowPrescription } = useShowPrescription()
+
+//复制
+const { copy, isSupported } = useClipboard()
+const onCopy =async () => {
+  if (!isSupported.value) return showToast('未授权，不支持')
+  await copy(item.value?.orderNo || '')
+  showToast('已复制')
+}
 </script>
 
 <template>
@@ -65,7 +75,7 @@ const  {onShowPrescription} =useShowPrescription()
       <van-cell-group :border="false">
         <van-cell title="订单编号">
           <template #value>
-            <span class="copy">复制</span>
+            <span class="copy" @click="onCopy">复制</span>
             {{ item.orderNo }}
           </template>
         </van-cell>
@@ -97,19 +107,31 @@ const  {onShowPrescription} =useShowPrescription()
     </div>
 
     <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultChat">
-      <van-button @click="onShowPrescription(item.prescriptionId)" v-if="item.prescriptionId" type="default" round>查看处方</van-button>
+      <van-button
+        @click="onShowPrescription(item.prescriptionId)"
+        v-if="item.prescriptionId"
+        type="default"
+        round
+        >查看处方</van-button
+      >
       <van-button type="primary" round :to="`/room?orderId=${item.id}`">继续沟通</van-button>
     </div>
 
     <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultComplete">
-      <consult-more :disabled="!item.prescriptionId"  @on-preview="onShowPrescription(item?.prescriptionId)"  @on-delete="deleteConsultOrder(item!)" />
+      <consult-more
+        :disabled="!item.prescriptionId"
+        @on-preview="onShowPrescription(item?.prescriptionId)"
+        @on-delete="deleteConsultOrder(item!)"
+      />
       <van-button type="default" round :to="`/room?orderId=${item.id}`">问诊记录</van-button>
       <van-button v-if="item.evaluateId" type="default" round>查看评价</van-button>
       <van-button v-else type="primary" round>写评价</van-button>
     </div>
 
     <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultCancel">
-      <van-button type="default" round :loading="deleteLoading" @click="deleteConsultOrder(item!)">删除订单</van-button>
+      <van-button type="default" round :loading="deleteLoading" @click="deleteConsultOrder(item!)"
+        >删除订单</van-button
+      >
       <van-button type="primary" round :to="`/`">咨询其他医生</van-button>
     </div>
   </div>
