@@ -33,7 +33,7 @@ const router = useRouter()
   })
    //点击确认
    store.delUser()
-   router.push('/login')
+   await router.push('/login')
  }
 </script>
 

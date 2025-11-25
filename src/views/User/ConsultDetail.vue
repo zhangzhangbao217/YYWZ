@@ -1,16 +1,17 @@
 <script setup lang="ts">
-import { ref,onMounted } from 'vue';
+import { ref, onMounted } from 'vue'
 import { ConsultOrderItem } from '@/types/consult'
-import {useRoute} from 'vue-router'
+import { useRoute } from 'vue-router'
 import { getConsultOrderDetail } from '@/services/consult'
 import { OrderType } from '@/enums'
-import {getConsultFlagText ,getIllnessTimeText} from '@/utils/filter'
+import { getConsultFlagText, getIllnessTimeText } from '@/utils/filter'
+import ConsultMore from '@/views/User/components/ConsultMore.vue'
 
 const route = useRoute()
-const item =ref<ConsultOrderItem>()
+const item = ref<ConsultOrderItem>()
 onMounted(async () => {
   const res = await getConsultOrderDetail(route.params.id as string)
-  item.value =res.data
+  item.value = res.data
 })
 </script>
 
@@ -19,25 +20,32 @@ onMounted(async () => {
     <cp-nav-bar title="问诊详情" />
     <div class="detail-head">
       <div class="text">
-        <h3>图文问诊 {{item.payment}} 元</h3>
-        <span class="sta" :class="{
-          orange:item.status === OrderType.ConsultPay,
-          green:item.status === OrderType.ConsultChat
-        }">{{item.statusValue}}</span>
+        <h3>图文问诊 {{ item.payment }} 元</h3>
+        <span
+          class="sta"
+          :class="{
+            orange: item.status === OrderType.ConsultPay,
+            green: item.status === OrderType.ConsultChat,
+          }"
+          >{{ item.statusValue }}</span
+        >
         <p class="tip">服务医生信息</p>
       </div>
       <div class="card">
         <img class="avatar" src="@/assets/avatar-doctor.svg" alt="" />
         <p class="doc">
           <span>极速问诊</span>
-          <span>{{item.docInfo?.name || '暂未接诊' }}</span>
+          <span>{{ item.docInfo?.name || '暂未接诊' }}</span>
         </p>
         <van-icon name="arrow" />
       </div>
     </div>
     <div class="detail-patient">
       <van-cell-group :border="false">
-        <van-cell title="患者信息" :value="`${item.patientInfo.name} | ${item.patientInfo.genderValue} | ${item.patientInfo.age}岁`" />
+        <van-cell
+          title="患者信息"
+          :value="`${item.patientInfo.name} | ${item.patientInfo.genderValue} | ${item.patientInfo.age}岁`"
+        />
         <van-cell title="患病时长" :value="getIllnessTimeText(item.illnessTime)" />
         <van-cell title="就诊情况" :value="getConsultFlagText(item.consultFlag)" />
         <van-cell title="病情描述" :label="item.illnessDesc" />
@@ -49,7 +57,7 @@ onMounted(async () => {
         <van-cell title="订单编号">
           <template #value>
             <span class="copy">复制</span>
-            {{item.orderNo}}
+            {{ item.orderNo }}
           </template>
         </van-cell>
         <van-cell title="创建时间" :value="item.createTime" />
@@ -59,20 +67,49 @@ onMounted(async () => {
         <van-cell title="实付款" :value="`￥${item.actualPayment}`" class="price" />
       </van-cell-group>
     </div>
-    <!-- <div class="detail-time">
-      请在 <van-count-down :time="10000 * 1000" /> 内完成支付，超时订单将取消
-    </div> -->
-    <div class="detail-action van-hairline--top">
+    <div class="detail-time" v-if="item.status === OrderType.ConsultPay">
+      请在 <van-count-down :time="item.countdown * 1000" /> 内完成支付，超时订单将取消
+    </div>
+    <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultPay">
       <div class="price">
         <span>需付款</span>
-        <span>￥39.00</span>
+        <span>￥{{item.actualPayment.toFixed(2)}}</span>
       </div>
       <van-button type="default" round>取消问诊</van-button>
       <van-button type="primary" round>继续支付</van-button>
     </div>
+    <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultWait">
+
+      <van-button type="default" round>取消问诊</van-button>
+      <van-button type="primary" round :to="`/room?orderId=${item.id}`">继续支付</van-button>
+    </div>
+
+    <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultWait">
+      <van-button type="default" round>取消问诊</van-button>
+      <van-button type="primary" round :to="`/room?orderId=${item.id}`">继续支付</van-button>
+    </div>
+
+    <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultChat">
+      <van-button v-if="item.prescriptionId" type="default" round>查看处方</van-button>
+      <van-button type="primary" round :to="`/room?orderId=${item.id}`">继续沟通</van-button>
+    </div>
+
+    <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultComplete">
+      <consult-more/>
+      <van-button  type="default" round :to="`/room?orderId=${item.id}`">问诊记录</van-button>
+      <van-button v-if="item.evaluateId" type="default" round >查看评价</van-button>
+      <van-button v-else type="primary" round >写评价</van-button>
+    </div>
+
+    <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultCancel">
+
+      <van-button  type="default" round>删除订单</van-button>
+      <van-button type="primary" round :to="`/`">咨询其他医生</van-button>
+    </div>
   </div>
+
   <div class="consult-detail-page" v-else>
-    <cp-nav-bar title="问诊详情" ></cp-nav-bar>
+    <cp-nav-bar title="问诊详情"></cp-nav-bar>
     <van-skeleton title :row="4" style="margin-top: 30px"></van-skeleton>
     <van-skeleton title :row="4" style="margin-top: 30px"></van-skeleton>
   </div>

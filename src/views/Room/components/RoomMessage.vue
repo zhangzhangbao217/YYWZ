@@ -7,6 +7,7 @@ import dayjs from 'dayjs'
 import EvaluateCard from '@/views/Room/components/EvaluateCard.vue'
 import { useShowPrescription } from '@/composables'
 import {getConsultFlagText,getIllnessTimeText} from '@/utils/filter'
+import { MsgType } from '@/enums'
 
 defineProps<{
   item: Message
