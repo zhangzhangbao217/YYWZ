@@ -1,13 +1,10 @@
 <script setup lang="ts">
 import { ConsultOrderItem } from '@/types/consult'
 import { OrderType } from '@/enums'
-import { ref } from 'vue'
-import { deleteOrder } from '@/services/consult'
-import { showToast } from 'vant'
-import { useShowPrescription } from '@/composables'
+import { useDeleteOrder, useShowPrescription } from '@/composables'
 import ConsultMore from '@/views/User/components/ConsultMore.vue'
 
-defineProps<{
+const props = defineProps<{
   item: ConsultOrderItem
 }>()
 
@@ -31,21 +28,9 @@ const emit= defineEmits<{
   (e:'on-delete',id:string): void
 }>()
 //删除订单
-const deleteLoading = ref(false)
-const deleteConsultOrder = async (item: ConsultOrderItem) => {
-  try {
-    deleteLoading.value = true
-    await deleteOrder(item.id)
-    showToast('删除成功')
-    emit('on-delete',item.id)
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  }catch(error){
-    showToast('删除失败')
-  }finally {
-    deleteLoading.value = false
-  }
-
-}
+const {loading:deleteLoading,deleteConsultOrder} =useDeleteOrder(()=>{
+  emit('on-delete',props.item.id)
+})
 //查看处方
 const {onShowPrescription} =useShowPrescription()
 </script>

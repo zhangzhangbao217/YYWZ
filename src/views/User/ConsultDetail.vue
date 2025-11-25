@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { ConsultOrderItem } from '@/types/consult'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { getConsultOrderDetail } from '@/services/consult'
 import { OrderType } from '@/enums'
 import { getConsultFlagText, getIllnessTimeText } from '@/utils/filter'
 import ConsultMore from '@/views/User/components/ConsultMore.vue'
-import { useCancelOrder } from '@/composables'
+import { useCancelOrder, useDeleteOrder, useShowPrescription } from '@/composables'
 
 const route = useRoute()
 const item = ref<ConsultOrderItem>()
@@ -14,7 +14,14 @@ onMounted(async () => {
   const res = await getConsultOrderDetail(route.params.id as string)
   item.value = res.data
 })
-const  {loading,cancelConsultOrder}=useCancelOrder()
+const { loading, cancelConsultOrder } = useCancelOrder()
+
+const router = useRouter()
+const { loading:deleteLoading,deleteConsultOrder} = useDeleteOrder(() => {
+  router.push('/user/consult')
+  //查看处方
+})
+const  {onShowPrescription} =useShowPrescription()
 </script>
 
 <template>
@@ -75,32 +82,34 @@ const  {loading,cancelConsultOrder}=useCancelOrder()
     <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultPay">
       <div class="price">
         <span>需付款</span>
-        <span>￥{{item.actualPayment.toFixed(2)}}</span>
+        <span>￥{{ item.actualPayment.toFixed(2) }}</span>
       </div>
-      <van-button type="default" round :loading="loading" @click="cancelConsultOrder(item!)">取消问诊</van-button>
+      <van-button type="default" round :loading="loading" @click="cancelConsultOrder(item!)"
+        >取消问诊</van-button
+      >
       <van-button type="primary" round>继续支付</van-button>
     </div>
     <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultWait">
-
-      <van-button type="default" round :loading="loading" @click="cancelConsultOrder(item!)">取消问诊</van-button>
+      <van-button type="default" round :loading="loading" @click="cancelConsultOrder(item!)"
+        >取消问诊</van-button
+      >
       <van-button type="primary" round :to="`/room?orderId=${item.id}`">继续支付</van-button>
     </div>
 
     <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultChat">
-      <van-button v-if="item.prescriptionId" type="default" round>查看处方</van-button>
+      <van-button @click="onShowPrescription(item.prescriptionId)" v-if="item.prescriptionId" type="default" round>查看处方</van-button>
       <van-button type="primary" round :to="`/room?orderId=${item.id}`">继续沟通</van-button>
     </div>
 
     <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultComplete">
-      <consult-more/>
-      <van-button  type="default" round :to="`/room?orderId=${item.id}`">问诊记录</van-button>
-      <van-button v-if="item.evaluateId" type="default" round >查看评价</van-button>
-      <van-button v-else type="primary" round >写评价</van-button>
+      <consult-more :disabled="!item.prescriptionId"  @on-preview="onShowPrescription(item?.prescriptionId)"  @on-delete="deleteConsultOrder(item!)" />
+      <van-button type="default" round :to="`/room?orderId=${item.id}`">问诊记录</van-button>
+      <van-button v-if="item.evaluateId" type="default" round>查看评价</van-button>
+      <van-button v-else type="primary" round>写评价</van-button>
     </div>
 
     <div class="detail-action van-hairline--top" v-if="item.status === OrderType.ConsultCancel">
-
-      <van-button  type="default" round>删除订单</van-button>
+      <van-button type="default" round :loading="deleteLoading" @click="deleteConsultOrder(item!)">删除订单</van-button>
       <van-button type="primary" round :to="`/`">咨询其他医生</van-button>
     </div>
   </div>

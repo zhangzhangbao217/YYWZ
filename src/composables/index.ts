@@ -1,7 +1,7 @@
 
 import { ref } from 'vue'
 import { ConsultOrderItem, FollowType } from '@/types/consult'
-import { cancelOrder, followOrUnfollow, getPrescriptionPic } from '@/services/consult'
+import { cancelOrder, deleteOrder, followOrUnfollow, getPrescriptionPic } from '@/services/consult'
 import { showImagePreview, showLoadingToast, showToast } from 'vant'
 import { OrderType } from '@/enums'
 //vue3概念： 通过组合式API封装 数据逻辑 在一起的函数，组合式函数 useXxx
@@ -49,4 +49,24 @@ export const useShowPrescription =()=>{
      }
    }
    return {loading,cancelConsultOrder}
+ }
+ //删除订单
+ export  const useDeleteOrder =(cb:()=>void)=>{
+   const loading = ref(false)
+   const deleteConsultOrder = async (item: ConsultOrderItem) => {
+     try {
+       loading.value = true
+       await deleteOrder(item.id)
+       showToast('删除成功')
+       // eslint-disable-next-line @typescript-eslint/no-unused-expressions
+      cb && cb()
+       // eslint-disable-next-line @typescript-eslint/no-unused-vars
+     }catch(error){
+       showToast('删除失败')
+     }finally {
+       loading.value = false
+     }
+
+   }
+   return {loading,deleteConsultOrder}
  }
