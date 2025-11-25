@@ -1,29 +1,30 @@
 <script setup lang="ts">
 import { ConsultOrderItem } from '@/types/consult'
 import { OrderType } from '@/enums'
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 import { cancelOrder, deleteOrder } from '@/services/consult'
 import { showLoadingToast, showToast } from 'vant'
 import { useShowPrescription } from '@/composables'
+import ConsultMore from '@/views/User/components/ConsultMore.vue'
 
-const props = defineProps<{
+defineProps<{
   item: ConsultOrderItem
 }>()
 
-//更多操作
-const showPopover = ref(false)
-const actions = computed(() => [
-  { text: '查看处方', disabled: !props.item.prescriptionId },
-  { text: '删除订单' },
-])
-const onSelect = (action:{text:string},i:number) => {
-  if(i ===0){
-    onShowPrescription(props.item.prescriptionId)
-  }
-  if(i===1){
-    deleteConsultOrder(props.item)
-  }
-}
+// //更多操作
+// const showPopover = ref(false)
+// const actions = computed(() => [
+//   { text: '查看处方', disabled: !props.item.prescriptionId },
+//   { text: '删除订单' },
+// ])
+// const onSelect = (action:{text:string},i:number) => {
+//   if(i ===0){
+//     onShowPrescription(props.item.prescriptionId)
+//   }
+//   if(i===1){
+//     deleteConsultOrder(props.item)
+//   }
+// }
 //取消订单
 const loading = ref(false)
 const cancelConsultOrder = async (item: ConsultOrderItem) => {
@@ -123,16 +124,11 @@ const {onShowPrescription} =useShowPrescription()
     </div>
     <!--     已完成-->
     <div class="foot" v-if="item.status === OrderType.ConsultComplete">
-      <div class="more">
-        <van-popover
-          placement="top-start"
-          v-model:show="showPopover"
-          :actions="actions"
-          @select="onSelect"
-        >
-          <template #reference>更多</template>
-        </van-popover>
-      </div>
+<!--  更多组件-->
+      <consult-more :disabled="!item.prescriptionId"
+      @on-preview="onShowPrescription(item.prescriptionId)"
+      @on-delete="deleteConsultOrder(item)"
+      />
       <van-button class="gray" plain size="small" round :to="`/room?orderId=${item.id}`"
         >问诊记录</van-button
       >
