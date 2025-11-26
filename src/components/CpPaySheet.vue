@@ -13,6 +13,7 @@ const props = defineProps<{
   orderId: string
   actualPayment:number
   onCancel?:()=> void
+  payCallback:string
 }>()
 
 const emit = defineEmits<{
@@ -26,7 +27,7 @@ const pay = async () => {
   const res = await getConsultOrderPayUrl({
     orderId: props.orderId,
     paymentMethod: paymentMethod.value,
-    payCallback: 'http"//localhost:5173/room', // 使用相对路径
+    payCallback: 'http"//localhost:5173'+props.payCallback, // 使用相对路径
   })
   window.location.href = res.data.payUrl
 }

@@ -140,6 +140,7 @@ const show =ref(false);
       v-model:show=show
       :orderId="item.id"
       :actual-payment="item.payment"
+      pay-callback="/room"
     ></cp-pay-sheet>
   </div>
   <div class="consult-detail-page" v-else>

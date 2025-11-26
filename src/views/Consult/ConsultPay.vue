@@ -131,7 +131,7 @@ const onClose = () => {
       :loading="loading"
     />
     <!--支付抽屉-->
-      <cp-pay-sheet v-model:show="show" :orderId="orderId" :actual-payment="payInfo.actualPayment" :on-close="onClose">
+      <cp-pay-sheet v-model:show="show" :orderId="orderId" :actual-payment="payInfo.actualPayment" :on-close="onClose" pay-callback="/room">
 
       </cp-pay-sheet>
   </div>

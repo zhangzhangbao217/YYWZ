@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { AddressItem, OrderPre } from '@/types/order'
-import { getAddressList, getMedicalOrderPre } from '@/services/order'
+import { createMedicalOrder, getAddressList, getMedicalOrderPre } from '@/services/order'
 import { useRoute } from 'vue-router'
+import { showToast } from 'vant'
 const route = useRoute()
 //预支付信息
 const orderPre = ref<OrderPre>()
@@ -27,6 +28,36 @@ onMounted(() => {
   loadOrderPre()
   loadAddress()
 })
+const agree = ref(false)
+const orderId = ref('')
+const loading = ref(false)
+const show =ref(false)
+//创建药品订单
+const onSubmit = async () => {
+  if (!agree.value) return showToast('请勾选用户协议')
+  if (!address.value?.id) return showToast('请选择收货地址')
+  if (!orderPre.value?.id) return showToast('未找到处方')
+  if (!orderId.value) {
+    try {
+      loading.value = true
+      const res = await createMedicalOrder({
+        id: orderPre.value.id,
+        addressId: address.value.id,
+        couponId: orderPre.value.couponId,
+      })
+      orderId.value = res.data.id
+      loading.value = false
+      //打开抽屉
+      show.value=true
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    } catch (error) {
+      loading.value = false
+    }
+  }else {
+    //打开抽屉
+    show.value=true
+  }
+}
 </script>
 
 <template>
@@ -53,19 +84,19 @@ onMounted(() => {
             <span>x{{ med.quantity }}</span>
           </p>
           <p class="size">
-            <van-tag v-if="med.prescriptionFlag ===1">处方药</van-tag>
-            <span>{{med.specs}}</span>
+            <van-tag v-if="med.prescriptionFlag === 1">处方药</van-tag>
+            <span>{{ med.specs }}</span>
           </p>
-          <p class="price">￥{{med.amount}}</p>
+          <p class="price">￥{{ med.amount }}</p>
         </div>
-        <div class="desc">{{med.usageDosag}}</div>
+        <div class="desc">{{ med.usageDosag }}</div>
       </div>
     </div>
     <div class="order-detail">
       <van-cell-group>
-        <van-cell title="药品金额" :value="`￥${orderPre.payment}`"/>
+        <van-cell title="药品金额" :value="`￥${orderPre.payment}`" />
         <van-cell title="运费" :value="`￥${orderPre.expressFee}`" />
-        <van-cell title="优惠券" :value="`-￥${orderPre.couponDeduction}`"/>
+        <van-cell title="优惠券" :value="`-￥${orderPre.couponDeduction}`" />
         <van-cell title="实付款" :value="`￥${orderPre.actualPayment}`" class="price" />
       </van-cell-group>
     </div>
@@ -74,14 +105,24 @@ onMounted(() => {
         由于药品的特殊性，如非错发、漏发药品的情况，药品一经发出
         不得退换，请核对药品信息无误后下单。
       </p>
-      <van-checkbox>我已同意<a href="javascript:;">支付协议</a></van-checkbox>
+      <van-checkbox v-model="agree"> 我已同意<a href="javascript:">支付协议</a> </van-checkbox>
     </div>
     <van-submit-bar
       :price="orderPre.actualPayment * 100"
       button-text="立即支付"
       button-type="primary"
       text-align="left"
+      @click="onSubmit"
+      :loading="loading"
     ></van-submit-bar>
+    //支付抽屉
+    <cp-pay-sheet
+    v-model:show="show"
+    :orderId="orderId"
+    :actual-payment="orderPre.actualPayment"
+    pay-callback="/order/pay/result"
+    >
+    </cp-pay-sheet>
   </div>
   <div class="order-pay-page" v-else>
     <cp-nav-bar title="药品支付" />
