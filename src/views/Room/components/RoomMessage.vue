@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import { Message } from '@/types/room'
+import { Message, Prescription } from '@/types/room'
 import { Image } from '@/types/consult'
 import { showImagePreview, showToast } from 'vant'
 import { useUserStore } from '@/stores'
 import dayjs from 'dayjs'
 import EvaluateCard from '@/views/Room/components/EvaluateCard.vue'
 import { useShowPrescription } from '@/composables'
-import {getConsultFlagText,getIllnessTimeText} from '@/utils/filter'
-import { MsgType } from '@/enums'
+import { getConsultFlagText, getIllnessTimeText } from '@/utils/filter'
+import { MsgType, PrescriptionStatus } from '@/enums'
+import { useRouter } from 'vue-router'
 
 defineProps<{
   item: Message
@@ -25,6 +26,20 @@ const formTime = (time: string) => dayjs(time).format('HH:mm')
 
 //查看处方
 const {onShowPrescription} =useShowPrescription()
+
+//跳转支付
+const router = useRouter()
+const buy =(pre?:Prescription)=>{
+  if(!pre) return
+  //处方失效
+  if(pre.status ===PrescriptionStatus.Invalid) return showToast('失效订单')
+  //没有生成药品订单
+  if(pre.status ===PrescriptionStatus.NotPayment &&!pre.orderId){
+    return router.push(`/order/pay? id=${pre.id}`)
+  }
+  //已生成药品订单
+  router.push(`/order/${pre.orderId}`)
+}
 </script>
 
 <template>
@@ -127,7 +142,7 @@ const {onShowPrescription} =useShowPrescription()
           <div class="num">x{{ med.quantity }}</div>
         </div>
       </div>
-      <div class="foot"><span>购买药品</span></div>
+      <div class="foot"><span @click="buy(item.msg.prescription)">购买药品</span></div>
     </div>
   </div>
   <!-- 评价卡片，后期实现 -->
@@ -135,7 +150,7 @@ const {onShowPrescription} =useShowPrescription()
     class="msg msg-comment"
     v-if="item.msgType === MsgType.CardEva || item.msgType === MsgType.CardEvaForm"
   >
-    <evaluate-card  :evaluated="item.msg.evaluateDoc"/>
+    <evaluate-card :evaluated="item.msg.evaluateDoc" />
   </div>
 </template>
 

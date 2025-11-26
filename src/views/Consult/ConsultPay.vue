@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import { ConsultOrderPreData, PartialConsult } from '@/types/consult'
 import { createConsultOrder, getConsultOrderPre } from '@/services/consult'
+
 import { useConsultStore } from '@/stores'
 import { getPatientDetail } from '@/services/user'
 import { Patient } from '@/types/user'

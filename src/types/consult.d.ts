@@ -149,9 +149,9 @@ type  TopDep = SubDep &{
 //病情描述
 type ConsultIllness =Pick<PartialConsult,'illnessDesc'| 'illnessTime'|'consultFlag'|'pictures'>
 
-
 // 问诊订单预支付传参
 export type ConsultOrderPreParams = Pick<PartialConsult, 'type' | 'illnessType'>
+
 // 问诊订单预支付信息
 export type ConsultOrderPreData = {
   /** 积分抵扣 */
@@ -165,6 +165,8 @@ export type ConsultOrderPreData = {
   /** 实付款 */
   actualPayment: number
 }
+
+
 // 问诊订单单项信息
 export type ConsultOrderItem = Consult & {
   /** 创建时间 */
