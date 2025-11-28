@@ -1,5 +1,5 @@
 
-import { AddressItem, OrderDetail, OrderPre } from '@/types/order'
+import { AddressItem, Logistics, OrderDetail, OrderPre } from '@/types/order'
 import { request } from '@/utils/request'
 
 
@@ -12,3 +12,5 @@ export  const createMedicalOrder =(data:{
 })=>request<{id:string}>('patient/medicine/order', 'POST',data)
 
 export  const getMedicalOrderDetail =(id:string)=>request<OrderDetail>(`patient/medicine/order/detail/${id}`)
+
+export  const getMedicalOrderLogistics =(id :string)=>request<Logistics>(`/patient/order/${id}/logistics`)
