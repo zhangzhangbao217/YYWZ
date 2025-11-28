@@ -1,9 +1,11 @@
 
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { ConsultOrderItem, FollowType } from '@/types/consult'
 import { cancelOrder, deleteOrder, followOrUnfollow, getPrescriptionPic } from '@/services/consult'
 import { showImagePreview, showLoadingToast, showToast } from 'vant'
 import { OrderType } from '@/enums'
+import { OrderDetail } from '@/types/order'
+import { getMedicalOrderDetail } from '@/services/order'
 //vue3概念： 通过组合式API封装 数据逻辑 在一起的函数，组合式函数 useXxx
 // composable
 export  const useFollow =(type:FollowType='doc')=>{
@@ -69,4 +71,19 @@ export const useShowPrescription =()=>{
 
    }
    return {loading,deleteConsultOrder}
+ }
+
+ export const useOrderDetail =(id:string)=>{
+  const loading = ref(false)
+   const order = ref<OrderDetail>()
+   onMounted(async () => {
+     try {
+     loading.value = true
+     const res = await getMedicalOrderDetail(id)
+     order.value = res.data
+       }finally {
+       loading.value = false
+     }
+   })
+   return {loading,order}
  }

@@ -1,16 +1,11 @@
 <script setup lang="ts">
-import { OrderDetail } from '@/types/order'
 import { useRoute } from 'vue-router'
-import { onMounted, ref } from 'vue'
-import { getMedicalOrderDetail } from '@/services/order'
 import { OrderType } from '@/enums'
+import { useOrderDetail } from '@/composables'
 
-const order = ref<OrderDetail>()
+
 const route = useRoute()
-onMounted(async () => {
-  const res = await getMedicalOrderDetail(route.query.orederId as string)
-  order.value = res.data
-})
+const {order}=useOrderDetail(route.query.orderId as string)
 </script>
 
 <template>
