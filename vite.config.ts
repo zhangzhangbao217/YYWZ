@@ -12,6 +12,10 @@ import Components from 'unplugin-vue-components/vite'
 import { VantResolver } from 'unplugin-vue-components/resolvers'
 // https://vite.dev/config/
 export default defineConfig({
+  server:{
+    port:80,
+    host:true
+  },
   plugins: [
     vue(),
     //样式重复引入了，类型声明文件重复了
