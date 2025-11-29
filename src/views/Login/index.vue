@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, onUnmounted } from 'vue'
-import { showToast, showSuccessToast, FormInstance } from 'vant' // 导入 Vant 的 showToast
+import { ref } from 'vue'
+import { showToast, showSuccessToast } from 'vant' // 导入 Vant 的 showToast
 import { mobileRules, passwordRules, codeRules } from '@/utils/rules'
-import { loginByPassword, sendMobileCode, loginByMobile } from '@/services/user'
+import { loginByPassword, loginByMobile } from '@/services/user'
 import { useUserStore } from '@/stores'
 import { useRouter, useRoute } from 'vue-router'
+import { useMobileCode } from '@/composables'
 
 const mobile = ref('')
 const password = ref('')
@@ -30,26 +31,7 @@ const isPass = ref(true)
 const code = ref('/')
 
 //发送短信验证码
-const time = ref(0)
-const form = ref<FormInstance>()
-let timer: number
-const onSend = async () => {
-  //验证： 倒计时 手机号
-  if (time.value > 0) return
-  await form.value?.validate('mobile')
-  await sendMobileCode(mobile.value, 'login')
-  showToast('发送成功')
-  time.value = 60
-  //开启倒计时
-  if (timer) clearInterval(timer)
-  timer = setInterval(() => {
-    time.value--
-    if (time.value <= 0) clearInterval(timer)
-  }, 1000)
-}
-onUnmounted(() => {
-  clearInterval(timer)
-})
+const {onSend,time,form}=useMobileCode(mobile)
 //密码的可见与不可见
 const isShow = ref(false)
 

@@ -2,9 +2,11 @@
 /* global QC  */
 import { onMounted, ref } from 'vue'
 import { loginByQQ } from '@/services/user'
+import { codeRules, mobileRules } from '@/utils/rules'
+import { useMobileCode } from '@/composables'
 
 const openId = ref('')
-const isNeedBind=ref(false)
+const isNeedBind = ref(false)
 onMounted(() => {
   if (QC.Login.check()) {
     QC.Login.getMe((id: string) => {
@@ -20,6 +22,9 @@ onMounted(() => {
     })
   }
 })
+const mobile = ref('')
+const code = ref()
+const {onSend,time,form} =useMobileCode(mobile,'bindMobile')
 </script>
 
 <template>
@@ -29,20 +34,21 @@ onMounted(() => {
       <h3>手机绑定</h3>
     </div>
     <van-form autocomplete="off" ref="form">
-      <van-field name="mobile" placeholder="请输入手机号"></van-field>
-      <van-field name="code" placeholder="请输入验证码">
+      <van-field
+        v-model="mobile"
+        :rules="mobileRules"
+        name="mobile"
+        placeholder="请输入手机号"
+      ></van-field>
+      <van-field v-model="code" :rules="codeRules" name="code" placeholder="请输入验证码">
         <template #button>
-          <span class="btn-send">发送验证码</span>
+          <span class="btn-send" :class="{ active: time > 0 }" @click="onSend">{{
+              time > 0 ? `${time}s后再次发送` : '发送验证码'
+            }}</span>
         </template>
       </van-field>
       <div class="cp-cell">
-        <van-button
-          style="margin-top: 50px"
-          block
-          round
-          type="primary"
-          native-type="submit"
-        >
+        <van-button style="margin-top: 50px" block round type="primary" native-type="submit">
           立即绑定
         </van-button>
       </div>
