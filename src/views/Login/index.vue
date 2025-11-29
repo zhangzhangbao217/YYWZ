@@ -61,7 +61,7 @@ const isShow = ref(false)
     <!-- 头部 -->
     <div class="login-head">
       <h3>{{ isPass ? '密码登录' : '短信验证码登入' }}</h3>
-      <a href="javascript:;">
+      <a href="javascript:">
         <span @click="isPass = !isPass">{{ isPass ? '短信验证码登录' : '密码登入' }}</span>
         <van-icon name="arrow"></van-icon>
       </a>
@@ -125,59 +125,8 @@ const isShow = ref(false)
 </template>
 
 <style lang="scss" scoped>
-.login {
-  &-page {
-    padding-top: 46px;
-  }
-  &-head {
-    display: flex;
-    padding: 30px 30px 50px;
-    justify-content: space-between;
-    align-items: flex-end;
-    line-height: 1;
-    h3 {
-      font-weight: normal;
-      font-size: 24px;
-    }
-    a {
-      font-size: 15px;
-    }
-  }
-  &-other {
-    margin-top: 60px;
-    padding: 0 30px;
-    .icon {
-      display: flex;
-      justify-content: center;
-      img {
-        width: 36px;
-        height: 36px;
-        padding: 4px;
-      }
-    }
-  }
-}
-.van-form {
-  padding: 0 14px;
-  .cp-cell {
-    height: 52px;
-    line-height: 24px;
-    padding: 14px 16px;
-    box-sizing: border-box;
-    display: flex;
-    align-items: center;
-    .van-checkbox {
-      a {
-        color: var(--cp-primary);
-        padding: 0 5px;
-      }
-    }
-  }
-  .btn-send {
-    color: var(--cp-primary);
-    &.active {
-      color: rgba(22, 194, 163, 0.5);
-    }
-  }
-}
+
+@import '@/styles/login.scss';
 </style>
+
+

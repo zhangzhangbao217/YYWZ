@@ -36,3 +36,9 @@ export const getPatientDetail =(id:string)=>request<Patient>(`patient/info/${id}
 
 //未读消息
 export const getUnreadMessage =()=>request<number>('patient/message/unRead/all')
+
+
+export  const  loginByQQ =(openId:string)=>request<User>('/login/thirdparty','POST',{
+  openId,
+  source:'qq'
+})
