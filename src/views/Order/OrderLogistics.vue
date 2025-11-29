@@ -65,6 +65,7 @@ const initMap = () => {
             offset: new AMap.Pixel(-width / 2, -height)
           })
           return marker
+          //
         }
         // 起点
         const start = list.shift()
