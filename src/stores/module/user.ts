@@ -15,7 +15,9 @@ export const useUserStore = defineStore(
     const delUser = () => {
       user.value = undefined
     }
-    return { user, setUser, delUser }
+    const returnUrl=ref('')
+    const setReturnUrl=(Url:string)=>(returnUrl.value = Url)
+    return { user, setUser, delUser,setReturnUrl,returnUrl }
   },
   {
     persist: true,

@@ -1,9 +1,14 @@
 <script setup lang="ts">
 /* global QC  */
 import { onMounted, ref } from 'vue'
-import { loginByQQ } from '@/services/user'
+import { binMobile, loginByQQ } from '@/services/user'
 import { codeRules, mobileRules } from '@/utils/rules'
 import { useMobileCode } from '@/composables'
+import { bind } from 'dayjs'
+import { User } from '@/types/user'
+import { useUserStore } from '@/stores'
+import { useRouter } from 'vue-router'
+import { showToast } from 'vant'
 
 const openId = ref('')
 const isNeedBind = ref(false)
@@ -12,8 +17,9 @@ onMounted(() => {
     QC.Login.getMe((id: string) => {
       openId.value = id
       loginByQQ(id)
-        .then(() => {
+        .then((res) => {
           //登入成功
+          loginSuccess(res)
         })
         .catch(() => {
           //登入失败
@@ -25,6 +31,26 @@ onMounted(() => {
 const mobile = ref('')
 const code = ref()
 const {onSend,time,form} =useMobileCode(mobile,'bindMobile')
+
+const store=useUserStore()
+const router = useRouter()
+//成功的逻辑
+const loginSuccess=(res:{data: User})=>{
+  store.setUser(res.data)
+  router.replace(store.returnUrl || '/user')
+  showToast('登入成功')
+  store.setReturnUrl('')
+}
+//绑定
+const bind =async()=>{
+const res=  await binMobile({
+    mobile:mobile.value,
+    code:code.value,
+    openId:openId.value,
+  })
+  //执行成功逻辑
+  loginSuccess(res)
+}
 </script>
 
 <template>
@@ -33,7 +59,7 @@ const {onSend,time,form} =useMobileCode(mobile,'bindMobile')
     <div class="login-head">
       <h3>手机绑定</h3>
     </div>
-    <van-form autocomplete="off" ref="form">
+    <van-form autocomplete="off" ref="form" @submit="bind()">
       <van-field
         v-model="mobile"
         :rules="mobileRules"

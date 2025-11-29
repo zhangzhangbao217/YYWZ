@@ -42,3 +42,9 @@ export  const  loginByQQ =(openId:string)=>request<User>('/login/thirdparty','PO
   openId,
   source:'qq'
 })
+
+export const binMobile =(data:{
+  mobile: string,
+  code: string,
+  openId:string
+})=>request('/login/binding','POST',data)
