@@ -4,6 +4,9 @@ import { useRoute } from 'vue-router'
 import { Logistics } from '@/types/order'
 import { getMedicalOrderLogistics } from '@/services/order'
 import  AMapLoader from '@amap/amap-jsapi-loader'
+import  startImg from '@/assets/start.png'
+import   endImg from '@/assets/end.png'
+import   carImg from '@/assets/car.png'
 
 const route =useRoute ()
 const logistics=ref<Logistics>()
@@ -55,7 +58,7 @@ const initMap = () => {
           height = 30
         ) => {
           const icon = new AMap.Icon({
-            size: new AMap.Size(width, height),
+            size: new AMap.Size(25, 30),
             image,
             imageSize: new AMap.Size(width, height)
           })
