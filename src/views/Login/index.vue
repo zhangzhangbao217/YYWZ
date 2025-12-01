@@ -34,7 +34,9 @@ const code = ref('/')
 const {onSend,time,form}=useMobileCode(mobile)
 //密码的可见与不可见
 const isShow = ref(false)
-
+// http%3A%2F%2Ferabbit.itheima.net%2F%23%2Flogin%2Fcallback
+const url ='https:///graph.qq.com/oauth2.0/authorize?client_id=101941968&amp;response_type=token&amp;scope=all&amp;redirect_uri='+
+  encodeURIComponent(import.meta.env.VITE_APP_CALLBACK+'/login/callback')
 </script>
 
 <template>
@@ -102,7 +104,8 @@ const isShow = ref(false)
 
       <a
        @click="store.setReturnUrl(route.query.returnUrl as string)"
-        class="icon" href="https://graph.qq.com/oauth2.0/authorize?client_id=101941968&amp;response_type=token&amp;scope=all&amp;redirect_uri=http%3A%2F%2Ferabbit.itheima.net%2F%23%2Flogin%2Fcallback">
+        class="icon"
+       :href="url">
         <img src="@/assets/qq.svg" alt="" />
       </a>
     </div>

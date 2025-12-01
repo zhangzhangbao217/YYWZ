@@ -4,11 +4,17 @@ interface  Window {
 }
 }
 
-type QCtype ={
+type QCType ={
   Login:{
     check():boolean
     getMe(cb:(openId:string) => void):void
   }
 }
 
-declare const QC:QCtype;
+declare const QC: QCType
+
+
+interface ImportMetaEnv{
+  VITE_APP_CALLBACK:string
+  VITE_APP_TITLE:string
+}
